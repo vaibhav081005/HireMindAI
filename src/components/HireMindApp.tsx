@@ -381,7 +381,15 @@ export function HireMindApp() {
             collapsed ? "justify-center px-2" : "justify-between px-4"
           )}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("overview");
+              setMobileMenuOpen(false);
+            }}
+            title="Go to Dashboard"
+            className="flex items-center gap-2.5 min-w-0 text-left rounded-lg hover:opacity-85 transition-opacity cursor-pointer"
+          >
             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-xs shrink-0">
               <BrainCircuit className="h-4.5 w-4.5" />
             </div>
@@ -395,7 +403,7 @@ export function HireMindApp() {
                 </p>
               </div>
             )}
-          </div>
+          </button>
           {!isMobile && !collapsed && (
             <button
               type="button"
