@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { updateJobPostingRecord } from "@/lib/db/store";
+import { deleteJobPostingRecord, updateJobPostingRecord } from "@/lib/db/store";
 
 const PatchPostingSchema = z.object({
   title: z.string().min(1).optional(),
@@ -44,4 +44,16 @@ export async function PATCH(
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
+  const ok = await deleteJobPostingRecord(id);
+  if (!ok) {
+    return NextResponse.json({ error: "Job posting not found." }, { status: 404 });
+  }
+  return NextResponse.json({ deleted: true, id });
 }

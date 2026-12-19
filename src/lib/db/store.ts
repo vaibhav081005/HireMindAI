@@ -509,6 +509,19 @@ export async function updateJobPostingRecord(
   });
 }
 
+export async function deleteJobPostingRecord(id: string): Promise<boolean> {
+  const sb = getSupabaseClient();
+  if (sb) {
+    const { error } = await sb.from("job_postings").delete().eq("id", id);
+    if (!error) return true;
+  }
+  return mutateLocalStore((store) => {
+    const prevLen = store.jobPostings.length;
+    store.jobPostings = store.jobPostings.filter((p) => p.id !== id);
+    return store.jobPostings.length < prevLen;
+  });
+}
+
 export async function resetToDemoStore(): Promise<HireMindStore> {
   const seed = buildDemoSeed();
   const sb = getSupabaseClient();
