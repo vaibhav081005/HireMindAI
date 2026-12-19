@@ -14,6 +14,10 @@ import {
   FileCode2,
   Eye,
   PencilLine,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  Lightbulb,
 } from "lucide-react";
 import type { Job, JobPosting, SystemStatus } from "@/types/recruitment";
 import { cn, getEngineLabel } from "@/lib/utils";
@@ -25,6 +29,18 @@ interface JobPostStudioViewProps {
   onRefresh: () => Promise<void>;
   onToast: (type: "success" | "error" | "info", text: string) => void;
 }
+
+type StudioTab = "preview" | "edit" | "channels";
+
+const TONE_OPTIONS: Array<{
+  value: "professional" | "startup" | "inclusive" | "executive";
+  label: string;
+}> = [
+  { value: "professional", label: "Professional" },
+  { value: "startup", label: "Startup" },
+  { value: "inclusive", label: "Inclusive" },
+  { value: "executive", label: "Executive" },
+];
 
 export function JobPostStudioView({
   jobs,
@@ -40,20 +56,23 @@ export function JobPostStudioView({
   const [compensationRange, setCompensationRange] = useState("");
   const [tone, setTone] = useState<"professional" | "startup" | "executive" | "inclusive">("professional");
   const [rawJd, setRawJd] = useState(jobs[0]?.rawJd || "");
+  const [showOptions, setShowOptions] = useState(false);
 
   const [activePosting, setActivePosting] = useState<JobPosting | null>(
     jobPostings[0] || null
   );
+  const [studioTab, setStudioTab] = useState<StudioTab>("preview");
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
   const [copiedMode, setCopiedMode] = useState<"text" | "md" | null>(null);
-  const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
 
   useEffect(() => {
     if (jobPostings.length === 0) {
       setActivePosting(null);
     } else if (!activePosting || !jobPostings.some((p) => p.id === activePosting.id)) {
       setActivePosting(jobPostings[0]);
+      setIsDirty(false);
     }
   }, [jobPostings, activePosting]);
 
@@ -66,7 +85,16 @@ export function JobPostStudioView({
         setTitleOverride(found.title);
         setLocationOverride(found.location);
       }
+    } else {
+      setTitleOverride("");
+      setLocationOverride("");
     }
+  };
+
+  const patchDraft = (patch: Partial<JobPosting>) => {
+    if (!activePosting) return;
+    setActivePosting({ ...activePosting, ...patch });
+    setIsDirty(true);
   };
 
   const handleGenerate = async () => {
@@ -96,8 +124,10 @@ export function JobPostStudioView({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to generate job posting.");
       setActivePosting(data.jobPosting);
+      setIsDirty(false);
+      setStudioTab("preview");
       await onRefresh();
-      onToast("success", "Ready-to-publish job posting and platform plan generated.");
+      onToast("success", "Ready-to-publish job posting and channel plan generated.");
     } catch (err) {
       onToast(
         "error",
@@ -134,6 +164,7 @@ export function JobPostStudioView({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to save edits.");
       setActivePosting(data.jobPosting);
+      setIsDirty(false);
       await onRefresh();
       onToast("success", "Job posting edits saved.");
     } catch (err) {
@@ -170,8 +201,7 @@ ${p.compensationNote}
 ${p.benefits.map((b) => `- ${b}`).join("\n")}
 
 ## How to Apply
-${p.applicationCta}
-`;
+${p.applicationCta}`;
     }
 
     return `${p.title}
@@ -212,36 +242,42 @@ ${p.applicationCta}`;
   };
 
   return (
-    <div className="space-y-6 animate-fade-in-up">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="space-y-5 animate-fade-in-up">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-slate-900">
-            AI Job Post Generator & Channel Advisor
+            AI Job Post Studio
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">
-            Transform any raw JD or role brief into an inclusive, ready-to-publish job post with tailored platform recommendations.
+            Turn any Job Description into a polished job listing and channel distribution plan.
           </p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs shrink-0">
           <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-          <span className="text-slate-500">Generator:</span>
+          <span className="text-slate-500">Engine:</span>
           <span className="font-semibold text-slate-900">
             {system ? system.aiProviderLabel : "Loading..."}
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* Left: Input Controls */}
-        <div className="xl:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 space-y-4 h-fit">
-          <h3 className="text-sm font-semibold text-slate-900">
-            1. Role Input & Tone
-          </h3>
+      {/* Main Split Workspace */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Left: Clean Role Brief Composer */}
+        <div className="xl:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-900">Role Brief</h3>
+            {activePosting && (
+              <span className="text-[11px] font-mono text-slate-400">
+                {getEngineLabel(activePosting.engineMode)}
+              </span>
+            )}
+          </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Load from existing job or write custom
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+              Source Requisition
             </label>
             <select
               value={sourceJobId}
@@ -253,86 +289,124 @@ ${p.applicationCta}`;
                   {j.title} ({j.location})
                 </option>
               ))}
-              <option value="__custom__">Custom JD / Role Notes</option>
+              <option value="__custom__">+ Custom JD / Role Notes</option>
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
-                Company Name
-              </label>
-              <input
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
-                Writing Tone
-              </label>
-              <select
-                value={tone}
-                onChange={(e) => setTone(e.target.value as typeof tone)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-              >
-                <option value="professional">Crisp & Professional</option>
-                <option value="startup">High-Ownership Startup</option>
-                <option value="inclusive">Warm & Inclusive</option>
-                <option value="executive">Executive / Leadership</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
-                Title Override
-              </label>
-              <input
-                value={titleOverride}
-                onChange={(e) => setTitleOverride(e.target.value)}
-                placeholder="Auto-detected from JD"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
-                Compensation Band (optional)
-              </label>
-              <input
-                value={compensationRange}
-                onChange={(e) => setCompensationRange(e.target.value)}
-                placeholder="e.g. ₹28L–₹40L + ESOPs"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-              />
-            </div>
-          </div>
-
+          {/* Tone Pills */}
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Source Job Description or Rough Role Brief *
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+              Writing Tone
+            </label>
+            <div className="grid grid-cols-2 gap-1.5">
+              {TONE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setTone(opt.value)}
+                  className={cn(
+                    "px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer",
+                    tone === opt.value
+                      ? "bg-indigo-600 text-white border-indigo-600"
+                      : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Source JD */}
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">
+              Job Description or Rough Notes
             </label>
             <textarea
               value={rawJd}
               onChange={(e) => setRawJd(e.target.value)}
-              rows={9}
-              placeholder="Paste your raw JD, hiring manager notes, or required skills..."
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none"
+              rows={7}
+              placeholder="Paste your raw JD, required skills, or hiring manager notes..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none"
             />
+          </div>
+
+          {/* Collapsible Optional Overrides */}
+          <div className="border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setShowOptions((v) => !v)}
+              className="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              <span>Company, Title & Compensation (Optional)</span>
+              {showOptions ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
+
+            {showOptions && (
+              <div className="mt-3 space-y-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                    Company Name
+                  </label>
+                  <input
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                      Title Override
+                    </label>
+                    <input
+                      value={titleOverride}
+                      onChange={(e) => setTitleOverride(e.target.value)}
+                      placeholder="Auto from JD"
+                      className="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                      Location
+                    </label>
+                    <input
+                      value={locationOverride}
+                      onChange={(e) => setLocationOverride(e.target.value)}
+                      placeholder="Auto from JD"
+                      className="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                    Compensation Band
+                  </label>
+                  <input
+                    value={compensationRange}
+                    onChange={(e) => setCompensationRange(e.target.value)}
+                    placeholder="e.g. ₹28L–₹40L + ESOPs"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           <button
             type="button"
             disabled={generating}
             onClick={handleGenerate}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 shadow-xs cursor-pointer"
           >
             {generating ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Generating Post & Channels...
+                Generating Post...
               </>
             ) : (
               <>
@@ -342,27 +416,31 @@ ${p.applicationCta}`;
             )}
           </button>
 
-          {jobPostings.length > 1 && (
+          {/* Saved Drafts Switcher */}
+          {jobPostings.length > 0 && (
             <div className="pt-3 border-t border-slate-100">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                Saved Drafts ({jobPostings.length})
+                Saved Postings ({jobPostings.length})
               </p>
-              <div className="space-y-1.5 max-h-36 overflow-y-auto">
+              <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                 {jobPostings.map((p) => (
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => setActivePosting(p)}
+                    onClick={() => {
+                      setActivePosting(p);
+                      setIsDirty(false);
+                    }}
                     className={cn(
-                      "w-full text-left px-3 py-2 rounded-lg text-xs border transition-colors cursor-pointer",
+                      "w-full text-left px-3 py-2 rounded-xl text-xs border transition-colors cursor-pointer",
                       activePosting?.id === p.id
-                        ? "bg-indigo-50 border-indigo-200 text-indigo-900 font-semibold"
-                        : "bg-slate-50/50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                        ? "bg-indigo-50 border-indigo-200 text-indigo-950 font-semibold"
+                        : "bg-slate-50/60 border-slate-200/80 text-slate-700 hover:bg-slate-100"
                     )}
                   >
                     <p className="truncate">{p.title}</p>
-                    <p className="text-[10px] text-slate-500 truncate">
-                      {p.location} · {getEngineLabel(p.engineMode)}
+                    <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                      {p.location} · {p.employmentType}
                     </p>
                   </button>
                 ))}
@@ -371,235 +449,308 @@ ${p.applicationCta}`;
           )}
         </div>
 
-        {/* Right: Editable Ready-to-Publish Posting + Platform Recommendations */}
-        <div className="xl:col-span-8 space-y-6">
+        {/* Right: Clean Tabbed Studio */}
+        <div className="xl:col-span-8">
           {activePosting ? (
-            <>
-              {/* Editable Job Post Card */}
-              <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-                <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-slate-900">
-                      2. Editable Ready-to-Publish Posting
-                    </h3>
-                    <span className="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px] text-slate-500">
-                      {getEngineLabel(activePosting.engineMode)}
+            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+              {/* Studio Toolbar */}
+              <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+                {/* Navigation Tabs */}
+                <div className="inline-flex rounded-xl bg-slate-200/70 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setStudioTab("preview")}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                      studioTab === "preview"
+                        ? "bg-white text-slate-900 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    )}
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Post Preview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStudioTab("edit")}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                      studioTab === "edit"
+                        ? "bg-white text-slate-900 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    )}
+                  >
+                    <PencilLine className="h-3.5 w-3.5" />
+                    Edit Content
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStudioTab("channels")}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                      studioTab === "channels"
+                        ? "bg-white text-slate-900 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    )}
+                  >
+                    <Globe2 className="h-3.5 w-3.5" />
+                    Where to Post
+                    <span className="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-700 font-mono text-[10px]">
+                      {activePosting.recommendedPlatforms.length}
                     </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 mr-1">
-                      <button
-                        type="button"
-                        onClick={() => setViewMode("edit")}
-                        className={cn(
-                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
-                          viewMode === "edit"
-                            ? "bg-indigo-600 text-white"
-                            : "text-slate-600 hover:text-slate-900"
-                        )}
-                      >
-                        <PencilLine className="h-3 w-3" />
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setViewMode("preview")}
-                        className={cn(
-                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
-                          viewMode === "preview"
-                            ? "bg-indigo-600 text-white"
-                            : "text-slate-600 hover:text-slate-900"
-                        )}
-                      >
-                        <Eye className="h-3 w-3" />
-                        Preview
-                      </button>
-                    </div>
+                  </button>
+                </div>
+
+                {/* Right Action Buttons */}
+                <div className="flex items-center gap-2">
+                  {isDirty && (
                     <button
                       type="button"
                       disabled={saving}
                       onClick={handleSaveEdits}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
                     >
                       <Save className="h-3.5 w-3.5" />
-                      {saving ? "Saving..." : "Save Edits"}
+                      {saving ? "Saving..." : "Save Changes"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy("text")}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
-                    >
-                      {copiedMode === "text" ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      Copy Post
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy("md")}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
-                    >
-                      {copiedMode === "md" ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      ) : (
-                        <FileCode2 className="h-3.5 w-3.5" />
-                      )}
-                      Copy Markdown
-                    </button>
-                  </div>
-                </div>
-
-                {viewMode === "preview" ? (
-                  <div className="p-6 space-y-5 bg-white">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-indigo-700 font-semibold mb-1">
-                        <span>{companyName || "Our Team"}</span>
-                        <span>·</span>
-                        <span>{activePosting.location}</span>
-                        <span>·</span>
-                        <span>{activePosting.employmentType}</span>
-                        <span>·</span>
-                        <span>{activePosting.experienceRange}</span>
-                      </div>
-                      <h2 className="text-2xl font-bold text-slate-900">{activePosting.title}</h2>
-                      <p className="text-sm text-slate-600 mt-1">{activePosting.tagline}</p>
-                    </div>
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-slate-900">About the Role</h4>
-                      <p className="text-sm text-slate-700 leading-relaxed">{activePosting.aboutRole}</p>
-                    </div>
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-slate-900">Key Responsibilities</h4>
-                      <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-700">
-                        {activePosting.responsibilities.map((r, i) => (
-                          <li key={i}>{r}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-slate-900">Requirements</h4>
-                      <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-700">
-                        {activePosting.requirements.map((r, i) => (
-                          <li key={i}>{r}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    {activePosting.niceToHave.length > 0 && (
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-bold text-slate-900">Nice to Have</h4>
-                        <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-700">
-                          {activePosting.niceToHave.map((r, i) => (
-                            <li key={i}>{r}</li>
-                          ))}
-                        </ul>
-                      </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleCopy("text")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+                  >
+                    {copiedMode === "text" ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
                     )}
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-slate-900">Compensation & Benefits</h4>
-                      <p className="text-sm text-slate-700">{activePosting.compensationNote}</p>
-                      <ul className="list-disc list-inside space-y-1 text-sm text-slate-700">
-                        {activePosting.benefits.map((b, i) => (
-                          <li key={i}>{b}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 p-4 text-sm text-slate-800">
-                      {activePosting.applicationCta}
-                    </div>
-                  </div>
-                ) : (
-                <div className="p-5 space-y-5">
-                  {/* Title & Meta */}
-                  <div className="space-y-2.5">
-                    <input
-                      value={activePosting.title}
-                      onChange={(e) =>
-                        setActivePosting({ ...activePosting, title: e.target.value })
-                      }
-                      className="w-full text-xl font-bold text-slate-900 border-b border-transparent hover:border-slate-200 focus:border-indigo-400 focus:outline-none pb-1"
-                    />
-                    <input
-                      value={activePosting.tagline}
-                      onChange={(e) =>
-                        setActivePosting({ ...activePosting, tagline: e.target.value })
-                      }
-                      className="w-full text-sm text-indigo-700 font-medium border-b border-transparent hover:border-slate-200 focus:border-indigo-400 focus:outline-none pb-1"
-                    />
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                      <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs">
-                        <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                        <input
-                          value={activePosting.location}
-                          onChange={(e) =>
-                            setActivePosting({
-                              ...activePosting,
-                              location: e.target.value,
-                            })
-                          }
-                          className="bg-transparent w-full text-slate-700 focus:outline-none"
-                        />
-                      </div>
-                      <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs">
-                        <Briefcase className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                        <input
-                          value={activePosting.employmentType}
-                          onChange={(e) =>
-                            setActivePosting({
-                              ...activePosting,
-                              employmentType: e.target.value,
-                            })
-                          }
-                          className="bg-transparent w-full text-slate-700 focus:outline-none"
-                        />
-                      </div>
-                      <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs">
-                        <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                        <input
-                          value={activePosting.experienceRange}
-                          onChange={(e) =>
-                            setActivePosting({
-                              ...activePosting,
-                              experienceRange: e.target.value,
-                            })
-                          }
-                          className="bg-transparent w-full text-slate-700 focus:outline-none"
-                        />
-                      </div>
+                    Copy Post
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy("md")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+                  >
+                    {copiedMode === "md" ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <FileCode2 className="h-3.5 w-3.5" />
+                    )}
+                    Markdown
+                  </button>
+                </div>
+              </div>
+
+              {/* TAB 1: CLEAN EDITORIAL PREVIEW */}
+              {studioTab === "preview" && (
+                <div className="p-6 sm:p-8 space-y-6">
+                  {/* Hero Header */}
+                  <div className="pb-6 border-b border-slate-100">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1.5">
+                      {companyName || "Open Position"}
+                    </p>
+                    <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                      {activePosting.title}
+                    </h2>
+                    {activePosting.tagline && (
+                      <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        {activePosting.tagline}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 mt-4">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+                        <MapPin className="h-3.5 w-3.5 text-slate-500" />
+                        {activePosting.location}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+                        <Briefcase className="h-3.5 w-3.5 text-slate-500" />
+                        {activePosting.employmentType}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+                        <Clock className="h-3.5 w-3.5 text-slate-500" />
+                        {activePosting.experienceRange}
+                      </span>
                     </div>
                   </div>
 
                   {/* About */}
+                  <section className="space-y-2">
+                    <h4 className="text-sm font-bold text-slate-900">About the Role</h4>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {activePosting.aboutRole}
+                    </p>
+                  </section>
+
+                  {/* Responsibilities & Requirements */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <section className="space-y-2.5">
+                      <h4 className="text-sm font-bold text-slate-900">
+                        Key Responsibilities
+                      </h4>
+                      <ul className="space-y-2 text-sm text-slate-700">
+                        {activePosting.responsibilities.map((r, i) => (
+                          <li key={i} className="flex items-start gap-2 leading-relaxed">
+                            <CheckCircle2 className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
+                            <span>{r}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+
+                    <section className="space-y-2.5">
+                      <h4 className="text-sm font-bold text-slate-900">
+                        What We&apos;re Looking For
+                      </h4>
+                      <ul className="space-y-2 text-sm text-slate-700">
+                        {activePosting.requirements.map((r, i) => (
+                          <li key={i} className="flex items-start gap-2 leading-relaxed">
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                            <span>{r}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  </div>
+
+                  {/* Nice to Have & Skills */}
+                  {activePosting.niceToHave.length > 0 && (
+                    <section className="space-y-2">
+                      <h4 className="text-sm font-bold text-slate-900">Nice to Have</h4>
+                      <ul className="list-disc list-inside space-y-1 text-sm text-slate-600">
+                        {activePosting.niceToHave.map((r, i) => (
+                          <li key={i}>{r}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {activePosting.skills.length > 0 && (
+                    <section className="space-y-2">
+                      <h4 className="text-sm font-bold text-slate-900">Core Skills</h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {activePosting.skills.map((s) => (
+                          <span
+                            key={s}
+                            className="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200/70 text-indigo-800 text-xs font-medium"
+                          >
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Compensation & Benefits */}
+                  <section className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2">
+                    <h4 className="text-sm font-bold text-slate-900">
+                      Compensation & Benefits
+                    </h4>
+                    <p className="text-sm text-slate-700 font-medium">
+                      {activePosting.compensationNote}
+                    </p>
+                    {activePosting.benefits.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {activePosting.benefits.map((b, i) => (
+                          <span
+                            key={i}
+                            className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs text-slate-700"
+                          >
+                            {b}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  {/* CTA */}
+                  <div className="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-4 text-sm text-indigo-950 leading-relaxed">
+                    {activePosting.applicationCta}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: CLEAN STRUCTURED EDITOR */}
+              {studioTab === "edit" && (
+                <div className="p-6 space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Job Title
+                      </label>
+                      <input
+                        value={activePosting.title}
+                        onChange={(e) => patchDraft({ title: e.target.value })}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Tagline
+                      </label>
+                      <input
+                        value={activePosting.tagline}
+                        onChange={(e) => patchDraft({ tagline: e.target.value })}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Location
+                      </label>
+                      <input
+                        value={activePosting.location}
+                        onChange={(e) => patchDraft({ location: e.target.value })}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Employment Type
+                      </label>
+                      <input
+                        value={activePosting.employmentType}
+                        onChange={(e) => patchDraft({ employmentType: e.target.value })}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Experience Range
+                      </label>
+                      <input
+                        value={activePosting.experienceRange}
+                        onChange={(e) => patchDraft({ experienceRange: e.target.value })}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                  </div>
+
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       About the Role
                     </label>
                     <textarea
                       rows={3}
                       value={activePosting.aboutRole}
-                      onChange={(e) =>
-                        setActivePosting({
-                          ...activePosting,
-                          aboutRole: e.target.value,
-                        })
-                      }
+                      onChange={(e) => patchDraft({ aboutRole: e.target.value })}
                       className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                   </div>
 
-                  {/* Responsibilities & Requirements */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                        Key Responsibilities (one per line)
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Responsibilities (one per line)
                       </label>
                       <textarea
-                        rows={6}
+                        rows={5}
                         value={activePosting.responsibilities.join("\n")}
                         onChange={(e) =>
-                          setActivePosting({
-                            ...activePosting,
+                          patchDraft({
                             responsibilities: e.target.value
                               .split("\n")
                               .filter((l) => l.trim().length > 0),
@@ -609,15 +760,14 @@ ${p.applicationCta}`;
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Requirements (one per line)
                       </label>
                       <textarea
-                        rows={6}
+                        rows={5}
                         value={activePosting.requirements.join("\n")}
                         onChange={(e) =>
-                          setActivePosting({
-                            ...activePosting,
+                          patchDraft({
                             requirements: e.target.value
                               .split("\n")
                               .filter((l) => l.trim().length > 0),
@@ -628,18 +778,16 @@ ${p.applicationCta}`;
                     </div>
                   </div>
 
-                  {/* Nice to Have & Benefits */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Nice to Have (one per line)
                       </label>
                       <textarea
-                        rows={4}
+                        rows={3}
                         value={activePosting.niceToHave.join("\n")}
                         onChange={(e) =>
-                          setActivePosting({
-                            ...activePosting,
+                          patchDraft({
                             niceToHave: e.target.value
                               .split("\n")
                               .filter((l) => l.trim().length > 0),
@@ -649,15 +797,14 @@ ${p.applicationCta}`;
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Benefits (one per line)
                       </label>
                       <textarea
-                        rows={4}
+                        rows={3}
                         value={activePosting.benefits.join("\n")}
                         onChange={(e) =>
-                          setActivePosting({
-                            ...activePosting,
+                          patchDraft({
                             benefits: e.target.value
                               .split("\n")
                               .filter((l) => l.trim().length > 0),
@@ -668,32 +815,25 @@ ${p.applicationCta}`;
                     </div>
                   </div>
 
-                  {/* Compensation & Skills */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Compensation Note
                       </label>
                       <input
                         value={activePosting.compensationNote}
-                        onChange={(e) =>
-                          setActivePosting({
-                            ...activePosting,
-                            compensationNote: e.target.value,
-                          })
-                        }
+                        onChange={(e) => patchDraft({ compensationNote: e.target.value })}
                         className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                        Skills (comma separated)
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Core Skills (comma-separated)
                       </label>
                       <input
                         value={activePosting.skills.join(", ")}
                         onChange={(e) =>
-                          setActivePosting({
-                            ...activePosting,
+                          patchDraft({
                             skills: e.target.value
                               .split(",")
                               .map((s) => s.trim())
@@ -705,63 +845,46 @@ ${p.applicationCta}`;
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Application Call-to-Action
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={activePosting.applicationCta}
-                      onChange={(e) =>
-                        setActivePosting({
-                          ...activePosting,
-                          applicationCta: e.target.value,
-                        })
-                      }
-                      className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                    />
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={handleSaveEdits}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      {saving ? "Saving..." : "Save All Changes"}
+                    </button>
                   </div>
                 </div>
-                )}
-              </div>
+              )}
 
-              {/* Recommended Platforms */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <div className="flex items-center justify-between mb-4">
+              {/* TAB 3: RECOMMENDED PUBLISHING PLATFORMS */}
+              {studioTab === "channels" && (
+                <div className="p-6 space-y-4">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Globe2 className="h-4 w-4 text-indigo-600" />
-                      3. Recommended Publishing Platforms
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Recommended Channels for {activePosting.title}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Tailored channel strategy based on role domain, seniority, and location.
+                      Ranked by audience alignment, role seniority, and geographic reach.
                     </p>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {activePosting.recommendedPlatforms.map((plat) => (
-                    <div
-                      key={plat.platform}
-                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 flex flex-col justify-between gap-2.5"
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-bold text-slate-900">
+                  <div className="space-y-3">
+                    {activePosting.recommendedPlatforms.map((plat) => (
+                      <div
+                        key={plat.platform}
+                        className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-sm font-bold text-slate-900">
                               {plat.platform}
-                            </p>
-                            <p className="text-[11px] text-slate-500">
-                              {plat.category} · {plat.estimatedReach}
-                            </p>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="font-mono text-sm font-bold text-indigo-700 tabular-nums">
-                              {plat.fitScore}%
                             </span>
                             <span
                               className={cn(
-                                "block text-[10px] font-semibold mt-0.5 px-1.5 py-0.5 rounded",
+                                "px-2 py-0.5 rounded-full text-[10px] font-semibold",
                                 plat.priority === "Must Post"
                                   ? "bg-emerald-100 text-emerald-800"
                                   : plat.priority === "Recommended"
@@ -771,28 +894,48 @@ ${p.applicationCta}`;
                             >
                               {plat.priority}
                             </span>
+                            <span className="text-[11px] text-slate-500">
+                              {plat.category} · {plat.estimatedReach}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-20 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-indigo-600"
+                                style={{ width: `${plat.fitScore}%` }}
+                              />
+                            </div>
+                            <span className="font-mono text-xs font-bold text-indigo-700 tabular-nums">
+                              {plat.fitScore}%
+                            </span>
                           </div>
                         </div>
-                        <p className="text-xs text-slate-700 mt-2.5 leading-relaxed">
+
+                        <p className="text-xs text-slate-700 leading-relaxed">
                           {plat.reason}
                         </p>
+
+                        <div className="flex items-start gap-2 rounded-lg bg-white border border-slate-200/80 px-3 py-2 text-[11px] text-slate-600">
+                          <Lightbulb className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
+                          <span>
+                            <strong className="text-slate-800">Posting tip:</strong>{" "}
+                            {plat.postingTip}
+                          </span>
+                        </div>
                       </div>
-                      <div className="rounded-lg bg-white border border-slate-200/80 px-3 py-2 text-[11px] text-slate-600">
-                        <strong className="text-slate-800">Tip:</strong> {plat.postingTip}
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </>
+              )}
+            </div>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
+            <div className="rounded-2xl border border-slate-200 bg-white p-14 text-center">
               <Sparkles className="h-8 w-8 text-indigo-400 mx-auto mb-3" />
               <p className="text-sm font-semibold text-slate-800">
-                Ready to craft your job posting
+                No job posting generated yet
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                Paste a Job Description on the left and click Generate Job Posting.
+                Select a role or paste your notes on the left and click Generate Job Posting.
               </p>
             </div>
           )}
