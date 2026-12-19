@@ -216,10 +216,6 @@ export async function POST(req: NextRequest) {
     }
 
     const processedCount = newCandidates.length;
-    if (processedCount > 0) {
-      await saveCandidateRecords(newCandidates);
-    }
-
     const batch: ScreeningBatch = {
       id: batchId,
       jobId: targetJob.id,
@@ -236,7 +232,12 @@ export async function POST(req: NextRequest) {
       engineMode: usedEngine,
       createdAt: new Date().toISOString(),
     };
+    // Insert batch before candidates so Postgres foreign key (candidates.batch_id) is satisfied
     await saveBatchRecord(batch);
+
+    if (processedCount > 0) {
+      await saveCandidateRecords(newCandidates);
+    }
 
     return NextResponse.json({
       job: targetJob,

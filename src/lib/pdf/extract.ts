@@ -45,11 +45,8 @@ export async function extractTextFromPdfBuffer(
   const fileHash = computeFileHash(buffer);
 
   try {
-    const uint8 = new Uint8Array(
-      buffer.buffer,
-      buffer.byteOffset,
-      buffer.byteLength
-    );
+    // Copy bytes so pdfjs/unpdf never detaches the caller's Buffer
+    const uint8 = Uint8Array.from(buffer);
     const pdf = await getDocumentProxy(uint8);
     const { totalPages, text } = await extractText(pdf, { mergePages: true });
 
