@@ -264,7 +264,7 @@ export function HireMindApp() {
     setCompareIds([]);
     setInspectedCandidateId(null);
     await fetchOverview();
-    addToast("success", "Sample recruitment dataset restored.");
+    addToast("success", "Starter recruitment dataset restored.");
   };
 
   const handleClearAll = async () => {
@@ -443,7 +443,7 @@ export function HireMindApp() {
                 </option>
                 {jobs.map((j) => (
                   <option key={j.id} value={j.id}>
-                    {j.title} {j.isDemo ? "(Sample)" : ""}
+                    {j.title}
                   </option>
                 ))}
               </select>

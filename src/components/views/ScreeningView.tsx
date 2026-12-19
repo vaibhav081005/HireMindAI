@@ -329,7 +329,7 @@ export function ScreeningView({
             >
               {jobs.map((j) => (
                 <option key={j.id} value={j.id}>
-                  {j.title} — {j.location} ({j.requiredSkills.length} skills){j.isDemo ? " [Sample]" : ""}
+                  {j.title} — {j.location} ({j.requiredSkills.length} skills)
                 </option>
               ))}
               <option value="__new__">+ Create New Job Role from JD</option>
@@ -538,7 +538,7 @@ export function ScreeningView({
                 ) : (
                   <Sparkles className="h-3 w-3" />
                 )}
-                Load 5 Sample PDFs
+                Load 5 Test Resumes
               </button>
               <span className="text-[11px] font-mono text-slate-500">
                 {files.length} / 25

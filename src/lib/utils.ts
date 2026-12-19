@@ -75,7 +75,7 @@ export function getEngineLabel(mode: EngineMode) {
     case "openai":
       return "OpenAI";
     case "demo_sample":
-      return "Demo Sample";
+      return "HireMind Engine";
     default:
       return "Local Heuristic Engine";
   }

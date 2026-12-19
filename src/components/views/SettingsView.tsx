@@ -44,7 +44,7 @@ export function SettingsView({
           Platform Status, AI Guardrails & Integrations
         </h2>
         <p className="text-sm text-slate-500 mt-0.5">
-          Inspect active AI/storage providers, responsible hiring safeguards, and manage workspace demo data.
+          Inspect active AI/storage providers, responsible hiring safeguards, and manage workspace data.
         </p>
       </div>
 
@@ -199,7 +199,7 @@ export function SettingsView({
             Workspace Data Controls
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Restore the sample multi-role dataset for demos, or clear all records to start with a clean slate.
+            Restore the starter multi-role dataset, or clear all records to start with a clean slate.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -210,7 +210,7 @@ export function SettingsView({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Reload Demo Data
+            Restore Starter Dataset
           </button>
           <button
             type="button"

@@ -111,7 +111,7 @@ export function OverviewView({
   return (
     <div className="space-y-6 animate-fade-in-up">
       {/* Executive Welcome / Action Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-white to-indigo-50/40 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-indigo-500/6 blur-2xl pointer-events-none" />
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -119,11 +119,9 @@ export function OverviewView({
               <ShieldCheck className="h-3.5 w-3.5" />
               Bias-Mitigated Screening
             </span>
-            {system?.hasDemoData && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                Sample Demo Data Loaded
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+              Explainable 0–100 Rubric
+            </span>
           </div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
             Surface your strongest hires in minutes, with evidence behind every score.
@@ -159,7 +157,7 @@ export function OverviewView({
           return (
             <div
               key={kpi.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-slate-300 transition-colors"
+              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 hover:shadow-sm transition-all"
             >
               <div className="flex items-start justify-between">
                 <span className="text-xs font-medium text-slate-500">

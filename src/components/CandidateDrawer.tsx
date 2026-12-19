@@ -325,11 +325,6 @@ export function CandidateDrawer({
                 AI Recommendation · Human Review Required.{" "}
               </span>
               {candidate.fairnessCheck.statement}
-              {candidate.isDemo && (
-                <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px] uppercase">
-                  Sample Data
-                </span>
-              )}
             </div>
           </div>
 
