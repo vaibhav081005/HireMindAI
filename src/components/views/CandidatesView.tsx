@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Download,
@@ -104,6 +104,11 @@ export function CandidatesView({
   const [rubricPreset, setRubricPreset] = useState<RubricPresetKey>("standard");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
+
+  // Clear bulk selection when switching role sessions
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [selectedJobId]);
 
   const jobMap = useMemo(() => new Map(jobs.map((j) => [j.id, j.title])), [jobs]);
   const jobCounts = useMemo(() => {

@@ -392,7 +392,7 @@ export function ScreeningView({
                     activeExistingJob.requiredSkills.map((s) => (
                       <span
                         key={s}
-                        className="px-2 py-0.5 rounded-md bg-white border border-indigo-200/80 text-indigo-800 text-[11px] font-medium"
+                        className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-indigo-200/80 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300 text-[11px] font-medium"
                       >
                         {s}
                       </span>
@@ -623,10 +623,10 @@ export function ScreeningView({
           )}
 
           {/* Responsible AI Safeguard Bar */}
-          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 px-4 py-3 flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
-            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/30 px-4 py-3 flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong className="text-emerald-900">Fairness Guardrail Active:</strong>{" "}
+              <strong className="text-emerald-900 dark:text-emerald-300">Fairness Guardrail Active:</strong>{" "}
               Sensitive personal attributes (age, gender, religion, caste, disability, photos) are redacted prior to scoring. No fabricated facts â€” missing info is explicitly marked.
             </p>
           </div>

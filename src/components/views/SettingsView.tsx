@@ -169,9 +169,9 @@ export function SettingsView({
       </div>
 
       {/* Responsible AI & Bias Mitigation */}
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5 space-y-3">
-        <h3 className="text-sm font-bold text-emerald-950 flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" />
+      <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/20 p-5 space-y-3">
+        <h3 className="text-sm font-bold text-emerald-950 dark:text-emerald-300 flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           Responsible AI & Bias-Mitigation Commitments
         </h3>
         <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -181,7 +181,7 @@ export function SettingsView({
           {EXCLUDED_PROTECTED_ATTRIBUTES.map((attr) => (
             <span
               key={attr}
-              className="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-[11px] font-medium text-emerald-900"
+              className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800 text-[11px] font-medium text-emerald-900 dark:text-emerald-300"
             >
               {attr}
             </span>

@@ -196,14 +196,20 @@ export function HireMindApp() {
     (id: string) => {
       setCompareIds((prev) => {
         if (prev.includes(id)) return prev.filter((x) => x !== id);
-        if (prev.length >= 4) {
-          addToast("info", "You can compare up to 4 candidates at a time.");
+        const target = allCandidates.find((c) => c.id === id);
+        const sameRoleCount = target
+          ? prev.filter(
+              (pid) => allCandidates.find((c) => c.id === pid)?.jobId === target.jobId
+            ).length
+          : prev.length;
+        if (sameRoleCount >= 4) {
+          addToast("info", "You can compare up to 4 candidates per role at a time.");
           return prev;
         }
         return [...prev, id];
       });
     },
-    [addToast]
+    [allCandidates, addToast]
   );
 
   const handleUpdateCandidate = useCallback(

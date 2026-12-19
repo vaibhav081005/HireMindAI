@@ -472,7 +472,7 @@ ${p.applicationCta}`;
                     className={cn(
                       "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs border transition-colors",
                       activePosting?.id === p.id
-                        ? "bg-indigo-50 border-indigo-200 text-indigo-950 font-semibold"
+                        ? "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800 text-indigo-950 dark:text-indigo-200 font-semibold"
                         : "bg-zinc-50/60 dark:bg-zinc-900/70 border-zinc-200/80 dark:border-zinc-800/80 text-zinc-700 dark:text-zinc-300 hover:bg-slate-100"
                     )}
                   >
@@ -688,7 +688,7 @@ ${p.applicationCta}`;
                         {activePosting.skills.map((s) => (
                           <span
                             key={s}
-                            className="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200/70 text-indigo-800 text-xs font-medium"
+                            className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300 text-xs font-medium"
                           >
                             {s}
                           </span>
@@ -698,7 +698,7 @@ ${p.applicationCta}`;
                   )}
 
                   {/* Compensation & Benefits */}
-                  <section className="rounded-xl bg-slate-50 border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-2">
+                  <section className="rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-2">
                     <h4 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
                       Compensation & Benefits
                     </h4>
@@ -720,7 +720,7 @@ ${p.applicationCta}`;
                   </section>
 
                   {/* CTA */}
-                  <div className="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-4 text-sm text-indigo-950 leading-relaxed">
+                  <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800 p-4 text-sm text-indigo-950 dark:text-indigo-200 leading-relaxed">
                     {activePosting.applicationCta}
                   </div>
                 </div>
@@ -944,7 +944,7 @@ ${p.applicationCta}`;
                                 plat.priority === "Must Post"
                                   ? "bg-emerald-100 text-emerald-800"
                                   : plat.priority === "Recommended"
-                                    ? "bg-indigo-100 text-indigo-800"
+                                    ? "bg-indigo-100 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300"
                                     : "bg-slate-200 text-zinc-700 dark:text-zinc-300"
                               )}
                             >
