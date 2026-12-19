@@ -3,7 +3,7 @@
 **HireMind AI** is a production-quality AI recruitment platform built with Next.js 15, TypeScript, Tailwind CSS v4, Recharts, `unpdf`, `mammoth`, and Supabase. It transforms flooded PDF, `.docx`, and CV image pipelines (including single compiled 25-resume packets) into ranked, evidence-backed candidate shortlists—and turns rough Job Descriptions into ready-to-publish job postings with tailored platform recommendations.
 
 - **Live Production URL:** https://hiremindai-taupe.vercel.app
-- **Demo Video (3–5 min):** [Watch HireMindAI Demo Video](https://drive.google.com/file/d/1XRbpSkdY_w3PEyamgZVd88CyWdhubviJ/view?usp=drivesdk)
+- **Demo Video (3–5 min):** [Watch HireMindAI Demo Video](https://drive.google.com/file/d/1VJ5av2w-GBKVRTfcS9do9t2T5uXzo7Oj/view?usp=drivesdk)
 
 ---
 
