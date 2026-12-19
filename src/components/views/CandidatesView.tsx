@@ -314,8 +314,8 @@ export function CandidatesView({
           >
             <option value="all">All Match Tiers</option>
             <option value="strong_match">Strong Match (82+)</option>
-            <option value="promising">Promising (66â€“81)</option>
-            <option value="review">Needs Review (48â€“65)</option>
+            <option value="promising">Promising (66–81)</option>
+            <option value="review">Needs Review (48–65)</option>
             <option value="weak_match">Weak Match (&lt;48)</option>
           </select>
 

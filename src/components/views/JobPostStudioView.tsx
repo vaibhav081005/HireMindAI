@@ -252,18 +252,18 @@ ABOUT THE ROLE
 ${p.aboutRole}
 
 KEY RESPONSIBILITIES
-${p.responsibilities.map((r) => `â€¢ ${r}`).join("\n")}
+${p.responsibilities.map((r) => `• ${r}`).join("\n")}
 
 REQUIREMENTS
-${p.requirements.map((r) => `â€¢ ${r}`).join("\n")}
+${p.requirements.map((r) => `• ${r}`).join("\n")}
 
-${p.niceToHave.length > 0 ? `NICE TO HAVE\n${p.niceToHave.map((r) => `â€¢ ${r}`).join("\n")}\n` : ""}
+${p.niceToHave.length > 0 ? `NICE TO HAVE\n${p.niceToHave.map((r) => `• ${r}`).join("\n")}\n` : ""}
 CORE SKILLS
 ${p.skills.join(", ")}
 
 COMPENSATION & BENEFITS
 ${p.compensationNote}
-${p.benefits.map((b) => `â€¢ ${b}`).join("\n")}
+${p.benefits.map((b) => `• ${b}`).join("\n")}
 
 HOW TO APPLY
 ${p.applicationCta}`;
@@ -432,7 +432,7 @@ ${p.applicationCta}`;
                   <input
                     value={compensationRange}
                     onChange={(e) => setCompensationRange(e.target.value)}
-                    placeholder="e.g. ₹28Lâ€“₹40L + ESOPs"
+                    placeholder="e.g. ₹28L–₹40L + ESOPs"
                     className="w-full rounded-xl border border-zinc-200/80 dark:border-zinc-800 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                   />
                 </div>

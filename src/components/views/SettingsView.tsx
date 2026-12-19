@@ -73,7 +73,7 @@ export function SettingsView({
           <p className="text-xs text-zinc-600 dark:text-zinc-400">
             <strong>Model:</strong>{" "}
             <code className="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">
-              {system?.aiModel || "â€”"}
+              {system?.aiModel || "—"}
             </code>
           </p>
           <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 space-y-1.5 text-xs">
@@ -188,7 +188,7 @@ export function SettingsView({
           ))}
         </div>
         <p className="text-xs text-zinc-600 dark:text-zinc-400">
-          All match scores (0â€“100) are explainable recommendations for human review â€” never automatic hiring or rejection decisions.
+          All match scores (0–100) are explainable recommendations for human review — never automatic hiring or rejection decisions.
         </p>
       </div>
 

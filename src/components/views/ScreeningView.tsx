@@ -283,7 +283,7 @@ export function ScreeningView({
             Batch AI Resume Screening
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Upload multiple PDF resumes in one batch. HireMind extracts structured profiles, deduplicates uploads, and produces explainable 0â€“100 match scores.
+            Upload multiple PDF resumes in one batch. HireMind extracts structured profiles, deduplicates uploads, and produces explainable 0–100 match scores.
           </p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs shrink-0">
@@ -329,7 +329,7 @@ export function ScreeningView({
             >
               {jobs.map((j) => (
                 <option key={j.id} value={j.id}>
-                  {j.title} â€” {j.location} ({j.requiredSkills.length} skills)
+                  {j.title} — {j.location} ({j.requiredSkills.length} skills)
                 </option>
               ))}
               <option value="__new__">+ Create New Job Role from JD</option>
@@ -509,7 +509,7 @@ export function ScreeningView({
             <input
               value={batchLabel}
               onChange={(e) => setBatchLabel(e.target.value)}
-              placeholder="e.g. LinkedIn Inbound â€” Week 3"
+              placeholder="e.g. LinkedIn Inbound — Week 3"
               className="w-full rounded-xl border border-zinc-200/80 dark:border-zinc-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
             />
           </div>
@@ -627,7 +627,7 @@ export function ScreeningView({
             <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               <strong className="text-emerald-900 dark:text-emerald-300">Fairness Guardrail Active:</strong>{" "}
-              Sensitive personal attributes (age, gender, religion, caste, disability, photos) are redacted prior to scoring. No fabricated facts â€” missing info is explicitly marked.
+              Sensitive personal attributes (age, gender, religion, caste, disability, photos) are redacted prior to scoring. No fabricated facts — missing info is explicitly marked.
             </p>
           </div>
 
@@ -672,7 +672,7 @@ export function ScreeningView({
           <div className="px-6 py-4 bg-zinc-50/70 dark:bg-zinc-900/80 border-b border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                Batch Screening Report â€” {lastResults.jobTitle}
+                Batch Screening Report — {lastResults.jobTitle}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 flex flex-wrap items-center gap-2">
                 <span className="text-emerald-700 font-semibold">

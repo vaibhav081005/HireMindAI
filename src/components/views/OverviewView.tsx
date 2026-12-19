@@ -119,7 +119,7 @@ export function OverviewView({
               Bias-Mitigated Screening
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-              Explainable 0â€“100 Rubric
+              Explainable 0–100 Rubric
             </span>
           </div>
           <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
@@ -340,7 +340,7 @@ export function OverviewView({
                 Top Recommended Candidates
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Ranked strictly on job-related evidence â€” human review required
+                Ranked strictly on job-related evidence — human review required
               </p>
             </div>
             <button

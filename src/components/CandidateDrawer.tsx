@@ -117,7 +117,7 @@ export function CandidateDrawer({
 
   const draftedEmail =
     emailType === "invite"
-      ? `Subject: Next Steps â€” ${roleTitle} Interview Invitation\n\nHi ${firstName},\n\nThank you for applying for the ${roleTitle} position! Our team reviewed your resume and was especially impressed by ${topHighlight.toLowerCase()}.\n\nWe would love to invite you to a 30-minute introductory screening call to discuss your work${candidate.projects[0] ? ` (including ${candidate.projects[0].name})` : ""} and share more about the team.\n\nCould you reply with two time windows that work best for you over the next few days?\n\nBest regards,\nRecruiting Team`
+      ? `Subject: Next Steps — ${roleTitle} Interview Invitation\n\nHi ${firstName},\n\nThank you for applying for the ${roleTitle} position! Our team reviewed your resume and was especially impressed by ${topHighlight.toLowerCase()}.\n\nWe would love to invite you to a 30-minute introductory screening call to discuss your work${candidate.projects[0] ? ` (including ${candidate.projects[0].name})` : ""} and share more about the team.\n\nCould you reply with two time windows that work best for you over the next few days?\n\nBest regards,\nRecruiting Team`
       : `Subject: Update on your ${roleTitle} application\n\nHi ${firstName},\n\nThank you for taking the time to apply for the ${roleTitle} role. While we've decided to move forward with candidates whose background aligns slightly closer to our immediate needs, we appreciated seeing ${topHighlight.toLowerCase()}.\n\nWith your permission, we'd love to keep your profile in mind for upcoming openings that match your skills.\n\nWishing you all the best,\nRecruiting Team`;
 
   const handleCopyEmail = async () => {
@@ -128,12 +128,12 @@ export function CandidateDrawer({
 
   const handleCopyHmBrief = async () => {
     const brief = [
-      `CANDIDATE EVALUATION BRIEF â€” ${candidate.fullName}`,
+      `CANDIDATE EVALUATION BRIEF — ${candidate.fullName}`,
       `Role: ${roleTitle} | Match Score: ${candidate.matchScore}/100 (${tier.label}) | Status: ${statusMeta.label}`,
       `Experience: ${candidate.yearsExperience !== null ? `${candidate.yearsExperience} yrs` : "Not specified"} | Current: ${candidate.currentRole || "Not specified"}`,
       "",
       "SCORE BREAKDOWN:",
-      ...breakdownRows.map((r) => `- ${r.label} (${Math.round(r.data.weight * 100)}%): ${r.data.score}/100 â€” ${r.data.rationale}`),
+      ...breakdownRows.map((r) => `- ${r.label} (${Math.round(r.data.weight * 100)}%): ${r.data.score}/100 — ${r.data.rationale}`),
       "",
       `MATCHED SKILLS: ${candidate.matchedSkills.join(", ") || "None"}`,
       `MISSING SKILLS: ${candidate.missingSkills.join(", ") || "None"}`,
@@ -146,7 +146,7 @@ export function CandidateDrawer({
         ? candidate.concerns.slice(0, 3).map((c) => `- ${c.point}`)
         : ["- None flagged"]),
       "",
-      "Note: AI Recommendation â€” Human Review Required.",
+      "Note: AI Recommendation — Human Review Required.",
     ].join("\n");
     await navigator.clipboard.writeText(brief);
     setCopiedBrief(true);
