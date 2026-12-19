@@ -28,6 +28,7 @@ interface ScreeningViewProps {
   jobs: Job[];
   system: SystemStatus | null;
   onComplete: (newJobId: string, processedCount: number) => Promise<void>;
+  onJobCreated: (newJobId: string) => Promise<void>;
   onInspectCandidate: (candidate: Candidate) => void;
   onToast: (type: "success" | "error" | "info", text: string) => void;
   onGoToCandidates: () => void;
@@ -55,6 +56,7 @@ export function ScreeningView({
   jobs,
   system,
   onComplete,
+  onJobCreated,
   onInspectCandidate,
   onToast,
   onGoToCandidates,
@@ -69,6 +71,7 @@ export function ScreeningView({
   const [files, setFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [savingRole, setSavingRole] = useState(false);
   const [loadingSamples, setLoadingSamples] = useState(false);
   const [lastResults, setLastResults] = useState<{
     jobTitle: string;
@@ -125,6 +128,43 @@ export function ScreeningView({
 
   const removeFile = (index: number) => {
     setFiles((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleSaveRoleOnly = async () => {
+    if (rawJd.trim().length < 30) {
+      onToast(
+        "error",
+        "Please enter a Job Description (at least 30 characters) before saving the role."
+      );
+      return;
+    }
+    setSavingRole(true);
+    try {
+      const res = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: jobTitle.trim() || undefined,
+          location: location.trim() || undefined,
+          rawJd: rawJd.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not save role.");
+      await onJobCreated(data.job.id);
+      setSelectedJobMode(data.job.id);
+      setJobTitle("");
+      setLocation("");
+      setRawJd("");
+      onToast("success", `Saved role "${data.job.title}" permanently.`);
+    } catch (err) {
+      onToast(
+        "error",
+        err instanceof Error ? err.message : "Failed to save role."
+      );
+    } finally {
+      setSavingRole(false);
+    }
   };
 
   const handleLoadSamplePdfs = async () => {
@@ -407,6 +447,24 @@ export function ScreeningView({
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 leading-relaxed resize-none"
                 />
               </div>
+              <button
+                type="button"
+                disabled={savingRole || rawJd.trim().length < 30}
+                onClick={handleSaveRoleOnly}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {savingRole ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Saving Role...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Save Role Permanently
+                  </>
+                )}
+              </button>
             </div>
           )}
 

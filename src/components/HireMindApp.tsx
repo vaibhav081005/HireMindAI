@@ -495,6 +495,10 @@ export function HireMindApp() {
                     setSelectedJobId(newJobId);
                     await fetchOverview();
                   }}
+                  onJobCreated={async (newJobId) => {
+                    await fetchOverview();
+                    setSelectedJobId(newJobId);
+                  }}
                   onInspectCandidate={(c) => setInspectedCandidateId(c.id)}
                   onToast={addToast}
                   onGoToCandidates={() => setActiveTab("candidates")}
