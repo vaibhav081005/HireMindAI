@@ -401,9 +401,9 @@ export function analyzeCandidateHeuristic(
       100,
       Math.max(
         25,
-        (projects.length > 0 ? 50 + Math.min(25, projects.length * 8) : 38) +
-          Math.min(22, projSkillMatches * 6) +
-          (hasQuantifiedImpact ? 4 : 0)
+        (projects.length > 0
+          ? 50 + Math.min(25, projects.length * 8) + Math.min(22, projSkillMatches * 6)
+          : Math.round(30 + reqRatio * 48)) + (hasQuantifiedImpact ? 5 : 0)
       )
     )
   );

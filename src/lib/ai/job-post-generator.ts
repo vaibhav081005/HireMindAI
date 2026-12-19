@@ -22,11 +22,11 @@ function buildPlatformRecommendations(
   rawJd: string
 ): PlatformRecommendation[] {
   const combined = `${title} ${department} ${rawJd}`.toLowerCase();
-  const isTech = /engineer|developer|devops|cloud|backend|frontend|full[\s-]?stack|software|sre|mobile/.test(combined);
-  const isAiData = /data|ml|ai|machine learning|scientist|analytics|llm|python/.test(combined);
-  const isDesign = /design|ux|ui|figma|product designer|creative/.test(combined);
-  const isStartupTone = /startup|founding|0 to 1|early[\s-]stage|seed|series a|equity|remote/.test(combined);
-  const isIndiaFriendly = /india|bangalore|bengaluru|hyderabad|pune|mumbai|delhi|noida|gurgaon|inr|₹/.test(combined) || /remote/i.test(location);
+  const isTech = /\b(engineer|developer|devops|cloud|backend|frontend|full[\s-]?stack|software|sre|mobile)\b/.test(combined);
+  const isAiData = /\b(data|ml|ai|machine learning|scientist|analytics|llm|python)\b/.test(combined);
+  const isDesign = /\b(designer|ux|ui\/ux|ui design|figma|product designer|creative director)\b/.test(combined);
+  const isStartupTone = /\b(startup|founding|0 to 1|early[\s-]stage|seed|series a|equity)\b/.test(combined);
+  const isIndiaFriendly = /\b(india|bangalore|bengaluru|hyderabad|pune|mumbai|delhi|noida|gurgaon|inr)\b/.test(combined) || /₹/.test(combined) || /\bremote\b/i.test(location);
 
   const recs: PlatformRecommendation[] = [
     {
