@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -345,10 +345,10 @@ export function ScreeningView({
                     {activeExistingJob.title}
                   </p>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    {activeExistingJob.department} Â· {activeExistingJob.seniority} Â·{" "}
+                    {activeExistingJob.department} · {activeExistingJob.seniority} ·{" "}
                     {activeExistingJob.location}
                     {activeExistingJob.minYearsExperience
-                      ? ` Â· ${activeExistingJob.minYearsExperience}+ yrs`
+                      ? ` · ${activeExistingJob.minYearsExperience}+ yrs`
                       : ""}
                   </p>
                 </div>
@@ -678,15 +678,15 @@ export function ScreeningView({
                 <span className="text-emerald-700 font-semibold">
                   {lastResults.processedCount} screened
                 </span>
-                <span>Â·</span>
+                <span>·</span>
                 <span className="text-amber-700 font-semibold">
                   {lastResults.duplicateCount} duplicates skipped
                 </span>
-                <span>Â·</span>
+                <span>·</span>
                 <span className="text-rose-700 font-semibold">
                   {lastResults.errorCount} errors
                 </span>
-                <span>Â·</span>
+                <span>·</span>
                 <span className="font-mono text-[11px] bg-white border border-zinc-200/80 dark:border-zinc-800 px-1.5 py-0.5 rounded">
                   Engine: {getEngineLabel(lastResults.engineMode as never)}
                 </span>

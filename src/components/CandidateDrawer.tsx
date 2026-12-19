@@ -322,7 +322,7 @@ export function CandidateDrawer({
             <ShieldCheck className="h-4 w-4 text-indigo-600 mt-0.5 shrink-0" />
             <div className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
               <span className="font-semibold text-indigo-900">
-                AI Recommendation Â· Human Review Required.{" "}
+                AI Recommendation · Human Review Required.{" "}
               </span>
               {candidate.fairnessCheck.statement}
             </div>
@@ -547,7 +547,7 @@ export function CandidateDrawer({
                       <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                         {exp.role}{" "}
                         <span className="font-normal text-zinc-500 dark:text-zinc-400">
-                          Â· {exp.company}
+                          · {exp.company}
                         </span>
                       </p>
                       <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
@@ -629,7 +629,7 @@ export function CandidateDrawer({
                       <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-50">{edu.degree}</p>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                         {edu.institution}
-                        {edu.year ? ` Â· ${edu.year}` : ""}
+                        {edu.year ? ` · ${edu.year}` : ""}
                       </p>
                     </div>
                   ))}

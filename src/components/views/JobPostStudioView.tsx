@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import {
@@ -432,7 +432,7 @@ ${p.applicationCta}`;
                   <input
                     value={compensationRange}
                     onChange={(e) => setCompensationRange(e.target.value)}
-                    placeholder="e.g. â‚¹28Lâ€“â‚¹40L + ESOPs"
+                    placeholder="e.g. ₹28Lâ€“₹40L + ESOPs"
                     className="w-full rounded-xl border border-zinc-200/80 dark:border-zinc-800 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                   />
                 </div>
@@ -487,7 +487,7 @@ ${p.applicationCta}`;
                     >
                       <p className="truncate">{p.title}</p>
                       <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5 font-normal">
-                        {p.location} Â· {p.employmentType}
+                        {p.location} · {p.employmentType}
                       </p>
                     </button>
                     <button
@@ -951,7 +951,7 @@ ${p.applicationCta}`;
                               {plat.priority}
                             </span>
                             <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                              {plat.category} Â· {plat.estimatedReach}
+                              {plat.category} · {plat.estimatedReach}
                             </span>
                           </div>
                           <div className="flex items-center gap-2">

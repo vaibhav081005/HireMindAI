@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -194,7 +194,7 @@ export function CandidatesView({
             Ranked Candidate Pipeline
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            {filtered.length} of {candidates.length} candidates shown Â· Inspect any profile for cited evidence & rubric breakdown.
+            {filtered.length} of {candidates.length} candidates shown · Inspect any profile for cited evidence & rubric breakdown.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -273,9 +273,9 @@ export function CandidatesView({
             className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
           >
             <option value={0}>Score: Any</option>
-            <option value={50}>Score â‰¥ 50</option>
-            <option value={70}>Score â‰¥ 70</option>
-            <option value={80}>Score â‰¥ 80</option>
+            <option value={50}>Score ≥ 50</option>
+            <option value={70}>Score ≥ 70</option>
+            <option value={80}>Score ≥ 80</option>
           </select>
         </div>
       </div>
@@ -483,7 +483,7 @@ export function CandidatesView({
                               key={s}
                               className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-medium"
                             >
-                              âˆ’ {s}
+                              − {s}
                             </span>
                           ))}
                         </div>

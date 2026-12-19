@@ -306,7 +306,7 @@ export function OverviewView({
                         {item.skill}
                       </span>
                       <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">
-                        {item.matchedCount} have Â· {item.missingCount} miss
+                        {item.matchedCount} have · {item.missingCount} miss
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-rose-100 overflow-hidden flex">
@@ -391,7 +391,7 @@ export function OverviewView({
                           </span>
                         </div>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
-                          {c.headline} Â· {jobMap.get(c.jobId) || "Open Role"}
+                          {c.headline} · {jobMap.get(c.jobId) || "Open Role"}
                         </p>
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {c.matchedSkills.slice(0, 4).map((s) => (
