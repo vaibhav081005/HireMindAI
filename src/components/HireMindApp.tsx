@@ -236,6 +236,20 @@ export function HireMindApp() {
     [data, addToast]
   );
 
+  const handleDeleteJob = useCallback(
+    async (jobId: string) => {
+      const res = await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+      if (!res.ok) {
+        addToast("error", "Could not delete role.");
+        return;
+      }
+      if (selectedJobId === jobId) setSelectedJobId("__all__");
+      await fetchOverview();
+      addToast("info", "Role and its associated candidates removed.");
+    },
+    [selectedJobId, fetchOverview, addToast]
+  );
+
   const handleReloadDemo = async () => {
     const res = await fetch("/api/demo", {
       method: "POST",
@@ -499,6 +513,7 @@ export function HireMindApp() {
                     await fetchOverview();
                     setSelectedJobId(newJobId);
                   }}
+                  onDeleteJob={handleDeleteJob}
                   onInspectCandidate={(c) => setInspectedCandidateId(c.id)}
                   onToast={addToast}
                   onGoToCandidates={() => setActiveTab("candidates")}

@@ -12,6 +12,8 @@ import {
   Briefcase,
   Clock,
   FileCode2,
+  Eye,
+  PencilLine,
 } from "lucide-react";
 import type { Job, JobPosting, SystemStatus } from "@/types/recruitment";
 import { cn, getEngineLabel } from "@/lib/utils";
@@ -45,6 +47,7 @@ export function JobPostStudioView({
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copiedMode, setCopiedMode] = useState<"text" | "md" | null>(null);
+  const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
 
   useEffect(() => {
     if (jobPostings.length === 0) {
@@ -384,6 +387,34 @@ ${p.applicationCta}`;
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 mr-1">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("edit")}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
+                          viewMode === "edit"
+                            ? "bg-indigo-600 text-white"
+                            : "text-slate-600 hover:text-slate-900"
+                        )}
+                      >
+                        <PencilLine className="h-3 w-3" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("preview")}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
+                          viewMode === "preview"
+                            ? "bg-indigo-600 text-white"
+                            : "text-slate-600 hover:text-slate-900"
+                        )}
+                      >
+                        <Eye className="h-3 w-3" />
+                        Preview
+                      </button>
+                    </div>
                     <button
                       type="button"
                       disabled={saving}
@@ -420,6 +451,65 @@ ${p.applicationCta}`;
                   </div>
                 </div>
 
+                {viewMode === "preview" ? (
+                  <div className="p-6 space-y-5 bg-white">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-indigo-700 font-semibold mb-1">
+                        <span>{companyName || "Our Team"}</span>
+                        <span>·</span>
+                        <span>{activePosting.location}</span>
+                        <span>·</span>
+                        <span>{activePosting.employmentType}</span>
+                        <span>·</span>
+                        <span>{activePosting.experienceRange}</span>
+                      </div>
+                      <h2 className="text-2xl font-bold text-slate-900">{activePosting.title}</h2>
+                      <p className="text-sm text-slate-600 mt-1">{activePosting.tagline}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-bold text-slate-900">About the Role</h4>
+                      <p className="text-sm text-slate-700 leading-relaxed">{activePosting.aboutRole}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-bold text-slate-900">Key Responsibilities</h4>
+                      <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-700">
+                        {activePosting.responsibilities.map((r, i) => (
+                          <li key={i}>{r}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-bold text-slate-900">Requirements</h4>
+                      <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-700">
+                        {activePosting.requirements.map((r, i) => (
+                          <li key={i}>{r}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    {activePosting.niceToHave.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-bold text-slate-900">Nice to Have</h4>
+                        <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-700">
+                          {activePosting.niceToHave.map((r, i) => (
+                            <li key={i}>{r}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-bold text-slate-900">Compensation & Benefits</h4>
+                      <p className="text-sm text-slate-700">{activePosting.compensationNote}</p>
+                      <ul className="list-disc list-inside space-y-1 text-sm text-slate-700">
+                        {activePosting.benefits.map((b, i) => (
+                          <li key={i}>{b}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 p-4 text-sm text-slate-800">
+                      {activePosting.applicationCta}
+                    </div>
+                  </div>
+                ) : (
                 <div className="p-5 space-y-5">
                   {/* Title & Meta */}
                   <div className="space-y-2.5">
@@ -538,20 +628,80 @@ ${p.applicationCta}`;
                     </div>
                   </div>
 
-                  {/* Skills & CTA */}
-                  <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Highlighted Skills
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {activePosting.skills.map((s) => (
-                        <span
-                          key={s}
-                          className="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200/80 text-indigo-800 text-xs font-medium"
-                        >
-                          {s}
-                        </span>
-                      ))}
+                  {/* Nice to Have & Benefits */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Nice to Have (one per line)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={activePosting.niceToHave.join("\n")}
+                        onChange={(e) =>
+                          setActivePosting({
+                            ...activePosting,
+                            niceToHave: e.target.value
+                              .split("\n")
+                              .filter((l) => l.trim().length > 0),
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Benefits (one per line)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={activePosting.benefits.join("\n")}
+                        onChange={(e) =>
+                          setActivePosting({
+                            ...activePosting,
+                            benefits: e.target.value
+                              .split("\n")
+                              .filter((l) => l.trim().length > 0),
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Compensation & Skills */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Compensation Note
+                      </label>
+                      <input
+                        value={activePosting.compensationNote}
+                        onChange={(e) =>
+                          setActivePosting({
+                            ...activePosting,
+                            compensationNote: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Skills (comma separated)
+                      </label>
+                      <input
+                        value={activePosting.skills.join(", ")}
+                        onChange={(e) =>
+                          setActivePosting({
+                            ...activePosting,
+                            skills: e.target.value
+                              .split(",")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          })
+                        }
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      />
                     </div>
                   </div>
 
@@ -572,6 +722,7 @@ ${p.applicationCta}`;
                     />
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Recommended Platforms */}

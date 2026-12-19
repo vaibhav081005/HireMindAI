@@ -60,6 +60,7 @@ export function CandidateDrawer({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [emailType, setEmailType] = useState<"invite" | "keep_in_touch">("invite");
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedBrief, setCopiedBrief] = useState(false);
 
   useEffect(() => {
     setNotes(candidate?.recruiterNotes || "");
@@ -123,6 +124,33 @@ export function CandidateDrawer({
     await navigator.clipboard.writeText(draftedEmail);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
+  };
+
+  const handleCopyHmBrief = async () => {
+    const brief = [
+      `CANDIDATE EVALUATION BRIEF — ${candidate.fullName}`,
+      `Role: ${roleTitle} | Match Score: ${candidate.matchScore}/100 (${tier.label}) | Status: ${statusMeta.label}`,
+      `Experience: ${candidate.yearsExperience !== null ? `${candidate.yearsExperience} yrs` : "Not specified"} | Current: ${candidate.currentRole || "Not specified"}`,
+      "",
+      "SCORE BREAKDOWN:",
+      ...breakdownRows.map((r) => `- ${r.label} (${Math.round(r.data.weight * 100)}%): ${r.data.score}/100 — ${r.data.rationale}`),
+      "",
+      `MATCHED SKILLS: ${candidate.matchedSkills.join(", ") || "None"}`,
+      `MISSING SKILLS: ${candidate.missingSkills.join(", ") || "None"}`,
+      "",
+      "TOP STRENGTHS (EVIDENCE-BACKED):",
+      ...candidate.strengths.slice(0, 3).map((s) => `- ${s.point} (${s.evidence})`),
+      "",
+      "GAPS TO VERIFY:",
+      ...(candidate.concerns.length > 0
+        ? candidate.concerns.slice(0, 3).map((c) => `- ${c.point}`)
+        : ["- None flagged"]),
+      "",
+      "Note: AI Recommendation — Human Review Required.",
+    ].join("\n");
+    await navigator.clipboard.writeText(brief);
+    setCopiedBrief(true);
+    setTimeout(() => setCopiedBrief(false), 2000);
   };
 
   return (
@@ -240,6 +268,19 @@ export function CandidateDrawer({
             </button>
           </div>
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopyHmBrief}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 transition-all cursor-pointer"
+              title="Copy formatted evaluation brief for Hiring Manager"
+            >
+              {copiedBrief ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              {copiedBrief ? "Brief Copied" : "Copy HM Brief"}
+            </button>
             <button
               type="button"
               onClick={() => onToggleCompare(candidate.id)}

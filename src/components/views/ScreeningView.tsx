@@ -14,6 +14,7 @@ import {
   Briefcase,
   ArrowRight,
   Plus,
+  Trash2,
 } from "lucide-react";
 import type {
   Candidate,
@@ -29,6 +30,7 @@ interface ScreeningViewProps {
   system: SystemStatus | null;
   onComplete: (newJobId: string, processedCount: number) => Promise<void>;
   onJobCreated: (newJobId: string) => Promise<void>;
+  onDeleteJob: (jobId: string) => Promise<void>;
   onInspectCandidate: (candidate: Candidate) => void;
   onToast: (type: "success" | "error" | "info", text: string) => void;
   onGoToCandidates: () => void;
@@ -57,6 +59,7 @@ export function ScreeningView({
   system,
   onComplete,
   onJobCreated,
+  onDeleteJob,
   onInspectCandidate,
   onToast,
   onGoToCandidates,
@@ -72,6 +75,7 @@ export function ScreeningView({
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [savingRole, setSavingRole] = useState(false);
+  const [confirmDeleteJobId, setConfirmDeleteJobId] = useState<string | null>(null);
   const [loadingSamples, setLoadingSamples] = useState(false);
   const [lastResults, setLastResults] = useState<{
     jobTitle: string;
@@ -348,6 +352,36 @@ export function ScreeningView({
                       : ""}
                   </p>
                 </div>
+                {confirmDeleteJobId === activeExistingJob.id ? (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await onDeleteJob(activeExistingJob.id);
+                        setConfirmDeleteJobId(null);
+                      }}
+                      className="px-2 py-1 rounded-md bg-rose-600 text-white text-[11px] font-semibold hover:bg-rose-700 cursor-pointer"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteJobId(null)}
+                      className="px-2 py-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[11px] font-medium cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteJobId(activeExistingJob.id)}
+                    title="Delete this role and its candidates"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
