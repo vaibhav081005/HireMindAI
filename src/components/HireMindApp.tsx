@@ -578,19 +578,44 @@ export function HireMindApp() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-              title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-              aria-label="Toggle dark mode"
+            <div
+              role="group"
+              aria-label="Day and Night mode"
+              className="inline-flex items-center rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/80 dark:bg-zinc-900 p-0.5"
             >
-              {darkMode ? (
-                <Sun className="h-4 w-4 text-amber-400" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (darkMode) toggleTheme();
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer",
+                  !darkMode
+                    ? "bg-white text-zinc-900 shadow-xs"
+                    : "text-zinc-400 hover:text-zinc-200"
+                )}
+                title="Day Mode (Light)"
+              >
+                <Sun className="h-3.5 w-3.5 text-amber-500" />
+                <span className="hidden sm:inline">Day</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!darkMode) toggleTheme();
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer",
+                  darkMode
+                    ? "bg-zinc-800 text-indigo-300 shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-900"
+                )}
+                title="Night Mode (Dark)"
+              >
+                <Moon className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
+                <span className="hidden sm:inline">Night</span>
+              </button>
+            </div>
 
             {compareIds.length > 0 && (
               <button

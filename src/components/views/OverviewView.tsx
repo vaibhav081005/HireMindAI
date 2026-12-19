@@ -209,10 +209,12 @@ export function OverviewView({
                     tickLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: "#F1F5F9" }}
+                    cursor={{ fill: "rgba(99, 102, 241, 0.08)" }}
                     contentStyle={{
                       borderRadius: "10px",
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid #3F3F46",
+                      backgroundColor: "#18181B",
+                      color: "#FAFAFA",
                       fontSize: "12px",
                     }}
                   />
@@ -257,7 +259,9 @@ export function OverviewView({
                     <Tooltip
                       contentStyle={{
                         borderRadius: "10px",
-                        border: "1px solid #E2E8F0",
+                        border: "1px solid #3F3F46",
+                        backgroundColor: "#18181B",
+                        color: "#FAFAFA",
                         fontSize: "12px",
                       }}
                     />
