@@ -11,3 +11,6 @@ Thumbs.db
 tsconfig.tsbuildinfo
 next-env.d.ts
 public/sample-pdfs/
+
+.vercel
+.env*

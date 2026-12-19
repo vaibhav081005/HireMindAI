@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   Users,
@@ -30,7 +30,6 @@ import type {
   DashboardMetrics,
   Job,
   ScreeningBatch,
-  SystemStatus,
 } from "@/types/recruitment";
 import {
   cn,
@@ -48,7 +47,6 @@ interface OverviewViewProps {
   candidates: Candidate[];
   jobs: Job[];
   batches: ScreeningBatch[];
-  system: SystemStatus | null;
   compareIds: string[];
   selectedJobId: string;
   onNavigate: (tab: NavTab) => void;
@@ -62,7 +60,6 @@ export function OverviewView({
   candidates,
   jobs,
   batches,
-  system,
   compareIds,
   selectedJobId,
   onNavigate,

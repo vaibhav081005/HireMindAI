@@ -630,7 +630,6 @@ export function HireMindApp() {
                   candidates={candidates}
                   jobs={jobs}
                   batches={data.batches}
-                  system={data.system}
                   compareIds={compareIds}
                   selectedJobId={selectedJobId}
                   onNavigate={(tab) => setActiveTab(tab)}
