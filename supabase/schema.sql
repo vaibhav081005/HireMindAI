@@ -49,7 +49,7 @@ create table if not exists public.candidates (
   email text,
   phone text,
   location text,
-  current_role text,
+  candidate_role text,
   years_experience numeric,
   headline text,
   summary text,
