@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -190,11 +190,11 @@ export function CandidatesView({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
             Ranked Candidate Pipeline
           </h2>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {filtered.length} of {candidates.length} candidates shown · Inspect any profile for cited evidence & rubric breakdown.
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            {filtered.length} of {candidates.length} candidates shown Â· Inspect any profile for cited evidence & rubric breakdown.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -210,7 +210,7 @@ export function CandidatesView({
           )}
           <a
             href={exportUrl}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -219,20 +219,20 @@ export function CandidatesView({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="relative flex-1 min-w-0">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, skill (e.g. Next.js, PostgreSQL), role, or location..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-8 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+            className="w-full rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 pl-9 pr-8 py-2 text-xs text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-400 dark:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:text-zinc-400 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -240,13 +240,13 @@ export function CandidatesView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+          <div className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
           >
             <option value="all">All Statuses</option>
             <option value="shortlisted">Shortlisted</option>
@@ -258,31 +258,31 @@ export function CandidatesView({
           <select
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value as RecommendationTier | "all")}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
           >
             <option value="all">All Match Tiers</option>
             <option value="strong_match">Strong Match (82+)</option>
-            <option value="promising">Promising (66–81)</option>
-            <option value="review">Needs Review (48–65)</option>
+            <option value="promising">Promising (66â€“81)</option>
+            <option value="review">Needs Review (48â€“65)</option>
             <option value="weak_match">Weak Match (&lt;48)</option>
           </select>
 
           <select
             value={minScore}
             onChange={(e) => setMinScore(Number(e.target.value))}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
           >
             <option value={0}>Score: Any</option>
-            <option value={50}>Score ≥ 50</option>
-            <option value={70}>Score ≥ 70</option>
-            <option value={80}>Score ≥ 80</option>
+            <option value={50}>Score â‰¥ 50</option>
+            <option value={70}>Score â‰¥ 70</option>
+            <option value={80}>Score â‰¥ 80</option>
           </select>
         </div>
       </div>
 
       {/* Live Rubric Re-Ranking Presets */}
       <div className="flex flex-wrap items-center gap-2 px-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mr-1">
           Rubric Priority:
         </span>
         {RUBRIC_PRESETS.map((preset) => (
@@ -294,7 +294,7 @@ export function CandidatesView({
               "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer",
               rubricPreset === preset.key
                 ? "bg-indigo-600 text-white border-indigo-600"
-                : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700"
+                : "bg-white text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:border-indigo-300 hover:text-indigo-700"
             )}
           >
             {preset.label}
@@ -330,7 +330,7 @@ export function CandidatesView({
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-slate-50 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 text-xs font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Clear
             </button>
@@ -339,12 +339,12 @@ export function CandidatesView({
       )}
 
       {/* Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         {filtered.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   <th className="py-3 pl-4 pr-2 w-10">
                     <input
                       type="checkbox"
@@ -359,7 +359,7 @@ export function CandidatesView({
                     <button
                       type="button"
                       onClick={() => toggleSort("name")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-zinc-900 dark:text-zinc-50 cursor-pointer"
                     >
                       Candidate
                       <ArrowUpDown className="h-3 w-3" />
@@ -369,7 +369,7 @@ export function CandidatesView({
                     <button
                       type="button"
                       onClick={() => toggleSort("score")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-zinc-900 dark:text-zinc-50 cursor-pointer"
                     >
                       Match
                       <ArrowUpDown className="h-3 w-3" />
@@ -379,7 +379,7 @@ export function CandidatesView({
                     <button
                       type="button"
                       onClick={() => toggleSort("experience")}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-zinc-900 dark:text-zinc-50 cursor-pointer"
                     >
                       Exp
                       <ArrowUpDown className="h-3 w-3" />
@@ -390,7 +390,7 @@ export function CandidatesView({
                   <th className="py-3 pl-3 pr-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-xs">
                 {filtered.map((c, idx) => {
                   const tier = getTierMeta(c.recommendationTier);
                   const statusMeta = getStatusMeta(c.status);
@@ -398,7 +398,7 @@ export function CandidatesView({
                   return (
                     <tr
                       key={c.id}
-                      className="hover:bg-slate-50/70 transition-colors group"
+                      className="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-colors group"
                     >
                       <td className="py-3.5 pl-4 pr-2">
                         <input
@@ -420,25 +420,25 @@ export function CandidatesView({
                       </td>
                       <td className="py-3.5 px-3 max-w-[260px]">
                         <div className="flex items-start gap-2">
-                          <span className="font-mono text-[11px] text-slate-400 mt-0.5 tabular-nums">
+                          <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5 tabular-nums">
                             {idx + 1}.
                           </span>
                           <div className="min-w-0">
                             <button
                               type="button"
                               onClick={() => onSelectCandidate(c)}
-                              className="text-sm font-semibold text-slate-900 hover:text-indigo-700 truncate block text-left cursor-pointer"
+                              className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 hover:text-indigo-700 truncate block text-left cursor-pointer"
                             >
                               {c.fullName}
                             </button>
-                            <p className="text-[11px] text-slate-500 truncate">
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                               {c.currentRole || c.headline}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
                               <span className="text-[10px] font-medium text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">
                                 {jobMap.get(c.jobId) || "Role"}
                               </span>
-                              <span className="text-[10px] font-mono text-slate-400">
+                              <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
                                 {getEngineLabel(c.engineMode)}
                               </span>
                             </div>
@@ -458,14 +458,14 @@ export function CandidatesView({
                               {tier.shortLabel}
                             </span>
                             {rubricPreset !== "standard" && c.effectiveScore !== c.matchScore && (
-                              <span className="block text-[10px] font-mono text-slate-400 mt-0.5">
+                              <span className="block text-[10px] font-mono text-zinc-400 dark:text-zinc-500 mt-0.5">
                                 base {c.matchScore}
                               </span>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-3 hidden md:table-cell font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-3 hidden md:table-cell font-mono text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                         {c.yearsExperience !== null ? `${c.yearsExperience} yrs` : "N/A"}
                       </td>
                       <td className="py-3.5 px-3 hidden lg:table-cell max-w-[300px]">
@@ -483,7 +483,7 @@ export function CandidatesView({
                               key={s}
                               className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-medium"
                             >
-                              − {s}
+                              âˆ’ {s}
                             </span>
                           ))}
                         </div>
@@ -517,7 +517,7 @@ export function CandidatesView({
                               "p-1.5 rounded-lg border transition-colors cursor-pointer",
                               c.status === "shortlisted"
                                 ? "bg-emerald-600 text-white border-emerald-600"
-                                : "bg-white text-slate-500 border-slate-200 hover:text-emerald-700 hover:border-emerald-300"
+                                : "bg-white text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:text-emerald-700 hover:border-emerald-300"
                             )}
                           >
                             <BookmarkCheck className="h-3.5 w-3.5" />
@@ -539,7 +539,7 @@ export function CandidatesView({
                               "p-1.5 rounded-lg border transition-colors cursor-pointer",
                               c.status === "archived"
                                 ? "bg-slate-700 text-white border-slate-700"
-                                : "bg-white text-slate-400 border-slate-200 hover:text-slate-700"
+                                : "bg-white text-zinc-400 dark:text-zinc-500 border-zinc-200/80 dark:border-zinc-800 hover:text-zinc-700 dark:text-zinc-300"
                             )}
                           >
                             <Archive className="h-3.5 w-3.5" />
@@ -562,10 +562,10 @@ export function CandidatesView({
           </div>
         ) : (
           <div className="p-12 text-center">
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
               No candidates match the current filters
             </p>
-            <p className="text-xs text-slate-500 mt-1 mb-4">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 mb-4">
               Try clearing your search filters or upload a new batch of PDF resumes.
             </p>
             <div className="flex items-center justify-center gap-2">
@@ -577,7 +577,7 @@ export function CandidatesView({
                   setTierFilter("all");
                   setMinScore(0);
                 }}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 Reset Filters
               </button>

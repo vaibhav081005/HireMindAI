@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import {
@@ -40,19 +40,19 @@ export function SettingsView({
   return (
     <div className="space-y-6 animate-fade-in-up max-w-4xl">
       <div>
-        <h2 className="text-xl font-bold text-slate-900">
+        <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
           Platform Status, AI Guardrails & Integrations
         </h2>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
           Inspect active AI/storage providers, responsible hiring safeguards, and manage workspace data.
         </p>
       </div>
 
       {/* Runtime Connections */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+        <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-50">
               <Sparkles className="h-4 w-4 text-indigo-600" />
               AI Screening Engine
             </span>
@@ -67,36 +67,36 @@ export function SettingsView({
               {system?.aiMode === "local_heuristic" ? "Local Mode" : "LLM Connected"}
             </span>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
             <strong>Provider:</strong> {system?.aiProviderLabel || "Checking..."}
           </p>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
             <strong>Model:</strong>{" "}
             <code className="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">
-              {system?.aiModel || "—"}
+              {system?.aiModel || "â€”"}
             </code>
           </p>
-          <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+          <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 space-y-1.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">GEMINI_API_KEY</span>
+              <span className="text-zinc-500 dark:text-zinc-400">GEMINI_API_KEY</span>
               {system?.configuredKeys.gemini ? (
                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Configured
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-slate-400">
+                <span className="inline-flex items-center gap-1 text-zinc-400 dark:text-zinc-500">
                   <AlertCircle className="h-3.5 w-3.5" /> Not set
                 </span>
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">OPENAI_API_KEY</span>
+              <span className="text-zinc-500 dark:text-zinc-400">OPENAI_API_KEY</span>
               {system?.configuredKeys.openai ? (
                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Configured
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-slate-400">
+                <span className="inline-flex items-center gap-1 text-zinc-400 dark:text-zinc-500">
                   <AlertCircle className="h-3.5 w-3.5" /> Not set
                 </span>
               )}
@@ -104,9 +104,9 @@ export function SettingsView({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+        <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-50">
               <Database className="h-4 w-4 text-indigo-600" />
               Persistence & PDF Storage
             </span>
@@ -121,30 +121,30 @@ export function SettingsView({
               {system?.storageMode === "supabase" ? "Supabase Live" : "Local Store"}
             </span>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
             <strong>Backend:</strong> {system?.storageLabel || "Checking..."}
           </p>
-          <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+          <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 space-y-1.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">NEXT_PUBLIC_SUPABASE_URL</span>
+              <span className="text-zinc-500 dark:text-zinc-400">NEXT_PUBLIC_SUPABASE_URL</span>
               {system?.configuredKeys.supabaseUrl ? (
                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Configured
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-slate-400">
+                <span className="inline-flex items-center gap-1 text-zinc-400 dark:text-zinc-500">
                   <AlertCircle className="h-3.5 w-3.5" /> Not set
                 </span>
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">SUPABASE_SERVICE_ROLE_KEY</span>
+              <span className="text-zinc-500 dark:text-zinc-400">SUPABASE_SERVICE_ROLE_KEY</span>
               {system?.configuredKeys.supabaseKey ? (
                 <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Configured
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-slate-400">
+                <span className="inline-flex items-center gap-1 text-zinc-400 dark:text-zinc-500">
                   <AlertCircle className="h-3.5 w-3.5" /> Not set
                 </span>
               )}
@@ -154,12 +154,12 @@ export function SettingsView({
       </div>
 
       {/* Environment Setup Instructions */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
-        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-3">
+        <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
           <KeyRound className="h-4 w-4 text-indigo-600" />
           Enabling Live LLM & Supabase Cloud Persistence
         </h3>
-        <p className="text-xs text-slate-600 leading-relaxed">
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
           All API keys stay strictly server-side. Copy{" "}
           <code className="font-mono bg-slate-100 px-1.5 py-0.5 rounded">.env.example</code>{" "}
           to <code className="font-mono bg-slate-100 px-1.5 py-0.5 rounded">.env.local</code>, add your credentials, and run{" "}
@@ -174,7 +174,7 @@ export function SettingsView({
           <ShieldCheck className="h-4 w-4 text-emerald-600" />
           Responsible AI & Bias-Mitigation Commitments
         </h3>
-        <p className="text-xs text-slate-700 leading-relaxed">
+        <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
           Every resume is sanitized prior to evaluation. Protected demographic attributes are stripped and strictly excluded from scoring:
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -187,18 +187,18 @@ export function SettingsView({
             </span>
           ))}
         </div>
-        <p className="text-xs text-slate-600">
-          All match scores (0–100) are explainable recommendations for human review — never automatic hiring or rejection decisions.
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          All match scores (0â€“100) are explainable recommendations for human review â€” never automatic hiring or rejection decisions.
         </p>
       </div>
 
       {/* Workspace Data Controls */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
             Workspace Data Controls
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             Restore the starter multi-role dataset, or clear all records to start with a clean slate.
           </p>
         </div>
@@ -207,7 +207,7 @@ export function SettingsView({
             type="button"
             disabled={busy}
             onClick={() => runAction(onReloadDemo)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Restore Starter Dataset

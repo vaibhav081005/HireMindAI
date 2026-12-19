@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo } from "react";
 import {
@@ -69,12 +69,12 @@ export function CompareView({
 
   if (candidates.length < 2) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center animate-fade-in-up">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-12 text-center animate-fade-in-up">
         <Scale className="h-8 w-8 text-slate-300 mx-auto mb-3" />
-        <h3 className="text-base font-bold text-slate-900">
+        <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
           Need at least 2 candidates to compare
         </h3>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
           Screen a batch of resumes first, then compare top finalists side by side.
         </p>
       </div>
@@ -86,10 +86,10 @@ export function CompareView({
       {/* Header & Picker */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
             Side-by-Side Candidate Comparison
           </h2>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
             Compare up to 4 finalists across weighted rubric scores, required skill coverage, experience, and risks.
           </p>
         </div>
@@ -105,7 +105,7 @@ export function CompareView({
                   e.target.value = "";
                 }
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             >
               <option value="" disabled>
                 + Add candidate to compare...
@@ -129,18 +129,18 @@ export function CompareView({
       </div>
 
       {/* Comparison Matrix */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-x-auto">
         <table className="w-full border-collapse text-left min-w-[740px]">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70">
-              <th className="p-4 w-48 align-bottom text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70">
+              <th className="p-4 w-48 align-bottom text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Evaluation Dimension
               </th>
               {compared.map((c) => {
                 const tier = getTierMeta(c.recommendationTier);
                 const statusMeta = getStatusMeta(c.status);
                 return (
-                  <th key={c.id} className="p-4 align-top border-l border-slate-200 min-w-[220px]">
+                  <th key={c.id} className="p-4 align-top border-l border-zinc-200/80 dark:border-zinc-800 min-w-[220px]">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3 min-w-0">
                         <ScoreRing score={c.matchScore} size={48} strokeWidth={5} />
@@ -148,11 +148,11 @@ export function CompareView({
                           <button
                             type="button"
                             onClick={() => onSelectCandidate(c)}
-                            className="text-sm font-bold text-slate-900 hover:text-indigo-700 truncate block text-left cursor-pointer"
+                            className="text-sm font-bold text-zinc-900 dark:text-zinc-50 hover:text-indigo-700 truncate block text-left cursor-pointer"
                           >
                             {c.fullName}
                           </button>
-                          <p className="text-[11px] font-normal text-slate-500 truncate">
+                          <p className="text-[11px] font-normal text-zinc-500 dark:text-zinc-400 truncate">
                             {c.currentRole || c.headline}
                           </p>
                         </div>
@@ -161,7 +161,7 @@ export function CompareView({
                         <button
                           type="button"
                           onClick={() => onToggleCompare(c.id)}
-                          className="p-1 rounded text-slate-400 hover:text-rose-600 cursor-pointer"
+                          className="p-1 rounded text-zinc-400 dark:text-zinc-500 hover:text-rose-600 cursor-pointer"
                           title="Remove from comparison"
                         >
                           <X className="h-3.5 w-3.5" />
@@ -199,7 +199,7 @@ export function CompareView({
                           "flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors",
                           c.status === "shortlisted"
                             ? "bg-emerald-600 text-white border-emerald-600"
-                            : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-emerald-700"
+                            : "bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 hover:text-emerald-700"
                         )}
                       >
                         <BookmarkCheck className="h-3.5 w-3.5" />
@@ -219,7 +219,7 @@ export function CompareView({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-xs">
+          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-xs">
             {/* Sub-scores */}
             {[
               { label: "Skills Score (35%)", key: "skills" as const },
@@ -228,15 +228,15 @@ export function CompareView({
               { label: "Education Score (15%)", key: "education" as const },
             ].map((row) => (
               <tr key={row.key}>
-                <td className="p-4 font-semibold text-slate-700 bg-slate-50/40">
+                <td className="p-4 font-semibold text-zinc-700 dark:text-zinc-300 bg-zinc-50/40 dark:bg-zinc-900/50">
                   {row.label}
                 </td>
                 {compared.map((c) => {
                   const val = c.scoreBreakdown[row.key].score;
                   return (
-                    <td key={c.id} className="p-4 border-l border-slate-100">
+                    <td key={c.id} className="p-4 border-l border-zinc-100 dark:border-zinc-800/80">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-mono font-bold text-slate-900 tabular-nums">
+                        <span className="font-mono font-bold text-zinc-900 dark:text-zinc-50 tabular-nums">
                           {val}/100
                         </span>
                       </div>
@@ -263,31 +263,31 @@ export function CompareView({
 
             {/* Experience & Education */}
             <tr>
-              <td className="p-4 font-semibold text-slate-700 bg-slate-50/40">
+              <td className="p-4 font-semibold text-zinc-700 dark:text-zinc-300 bg-zinc-50/40 dark:bg-zinc-900/50">
                 Years of Experience
               </td>
               {compared.map((c) => (
                 <td
                   key={c.id}
-                  className="p-4 border-l border-slate-100 font-mono font-semibold text-slate-900"
+                  className="p-4 border-l border-zinc-100 dark:border-zinc-800/80 font-mono font-semibold text-zinc-900 dark:text-zinc-50"
                 >
                   {c.yearsExperience !== null ? `${c.yearsExperience} years` : "Not specified"}
                 </td>
               ))}
             </tr>
             <tr>
-              <td className="p-4 font-semibold text-slate-700 bg-slate-50/40">
+              <td className="p-4 font-semibold text-zinc-700 dark:text-zinc-300 bg-zinc-50/40 dark:bg-zinc-900/50">
                 Education
               </td>
               {compared.map((c) => (
-                <td key={c.id} className="p-4 border-l border-slate-100 text-slate-700">
+                <td key={c.id} className="p-4 border-l border-zinc-100 dark:border-zinc-800/80 text-zinc-700 dark:text-zinc-300">
                   {c.education[0] ? (
                     <>
-                      <p className="font-medium text-slate-900">{c.education[0].degree}</p>
-                      <p className="text-[11px] text-slate-500">{c.education[0].institution}</p>
+                      <p className="font-medium text-zinc-900 dark:text-zinc-50">{c.education[0].degree}</p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{c.education[0].institution}</p>
                     </>
                   ) : (
-                    <span className="text-slate-400 italic">Not specified</span>
+                    <span className="text-zinc-400 dark:text-zinc-500 italic">Not specified</span>
                   )}
                 </td>
               ))}
@@ -299,8 +299,8 @@ export function CompareView({
                 Key Strengths
               </td>
               {compared.map((c) => (
-                <td key={c.id} className="p-4 border-l border-slate-100 align-top">
-                  <ul className="space-y-1.5 list-disc list-inside text-slate-700">
+                <td key={c.id} className="p-4 border-l border-zinc-100 dark:border-zinc-800/80 align-top">
+                  <ul className="space-y-1.5 list-disc list-inside text-zinc-700 dark:text-zinc-300">
                     {c.strengths.slice(0, 3).map((s, i) => (
                       <li key={i} className="leading-snug">
                         {s.point}
@@ -317,9 +317,9 @@ export function CompareView({
                 Gaps & Risks
               </td>
               {compared.map((c) => (
-                <td key={c.id} className="p-4 border-l border-slate-100 align-top">
+                <td key={c.id} className="p-4 border-l border-zinc-100 dark:border-zinc-800/80 align-top">
                   {c.concerns.length > 0 ? (
-                    <ul className="space-y-1.5 list-disc list-inside text-slate-700">
+                    <ul className="space-y-1.5 list-disc list-inside text-zinc-700 dark:text-zinc-300">
                       {c.concerns.slice(0, 3).map((g, i) => (
                         <li key={i} className="leading-snug">
                           {g.point}
@@ -337,14 +337,14 @@ export function CompareView({
             <tr className="bg-slate-50/80">
               <td
                 colSpan={compared.length + 1}
-                className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
               >
                 Skill Coverage Matrix
               </td>
             </tr>
             {skillMatrixRows.map((skill) => (
               <tr key={skill}>
-                <td className="px-4 py-2.5 font-medium text-slate-700 bg-slate-50/40">
+                <td className="px-4 py-2.5 font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-50/40 dark:bg-zinc-900/50">
                   {skill}
                 </td>
                 {compared.map((c) => {
@@ -352,14 +352,14 @@ export function CompareView({
                     (s) => s.toLowerCase() === skill.toLowerCase()
                   ) || c.matchedSkills.some((s) => s.toLowerCase() === skill.toLowerCase());
                   return (
-                    <td key={c.id} className="px-4 py-2.5 border-l border-slate-100">
+                    <td key={c.id} className="px-4 py-2.5 border-l border-zinc-100 dark:border-zinc-800/80">
                       {hasSkill ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                           <Check className="h-3.5 w-3.5" />
                           Verified
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-slate-400">
+                        <span className="inline-flex items-center gap-1 text-zinc-400 dark:text-zinc-500">
                           <Minus className="h-3.5 w-3.5" />
                           Missing
                         </span>

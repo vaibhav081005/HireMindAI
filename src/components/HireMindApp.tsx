@@ -4,10 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   LayoutDashboard,
+  FolderPlus,
   UploadCloud,
   Users,
   Scale,
   Megaphone,
+  Globe2,
+  MessageSquareText,
   Settings,
   BrainCircuit,
   Menu,
@@ -16,6 +19,10 @@ import {
   Sparkles,
   Database,
   Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sun,
+  Moon,
 } from "lucide-react";
 import type {
   Candidate,
@@ -31,11 +38,15 @@ import { OverviewView } from "./views/OverviewView";
 import { ToastStack, type ToastMessage } from "./ui/Toast";
 
 const TabLoader = () => (
-  <div className="h-64 flex items-center justify-center text-slate-400">
+  <div className="h-64 flex items-center justify-center text-zinc-400">
     <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
   </div>
 );
 
+const NewProjectView = dynamic(
+  () => import("./views/NewProjectView").then((m) => m.NewProjectView),
+  { loading: TabLoader }
+);
 const ScreeningView = dynamic(
   () => import("./views/ScreeningView").then((m) => m.ScreeningView),
   { loading: TabLoader }
@@ -52,6 +63,14 @@ const JobPostStudioView = dynamic(
   () => import("./views/JobPostStudioView").then((m) => m.JobPostStudioView),
   { loading: TabLoader }
 );
+const PlatformsView = dynamic(
+  () => import("./views/PlatformsView").then((m) => m.PlatformsView),
+  { loading: TabLoader }
+);
+const RecruiterChatView = dynamic(
+  () => import("./views/RecruiterChatView").then((m) => m.RecruiterChatView),
+  { loading: TabLoader }
+);
 const SettingsView = dynamic(
   () => import("./views/SettingsView").then((m) => m.SettingsView),
   { loading: TabLoader }
@@ -61,12 +80,15 @@ const CandidateDrawer = dynamic(
   { ssr: false }
 );
 
-type NavTab =
+export type NavTab =
   | "overview"
+  | "new_project"
   | "screening"
   | "candidates"
   | "compare"
   | "studio"
+  | "platforms"
+  | "chat"
   | "settings";
 
 interface OverviewResponse {
@@ -82,6 +104,8 @@ export function HireMindApp() {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [selectedJobId, setSelectedJobId] = useState<string>("__all__");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
 
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -90,6 +114,23 @@ export function HireMindApp() {
   );
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  // Restore theme preference
+  useEffect(() => {
+    const saved = localStorage.getItem("hiremind-theme");
+    const isDark = saved === "dark";
+    setDarkMode(isDark);
+    document.documentElement.classList.toggle("dark", isDark);
+  }, []);
+
+  const toggleTheme = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      localStorage.setItem("hiremind-theme", next ? "dark" : "light");
+      document.documentElement.classList.toggle("dark", next);
+      return next;
+    });
+  };
 
   const addToast = useCallback(
     (type: ToastMessage["type"], text: string) => {
@@ -125,7 +166,6 @@ export function HireMindApp() {
     };
   }, [fetchOverview, addToast]);
 
-  // Client-side instant filtering & metrics (0ms on job switch)
   const jobs = useMemo(() => data?.jobs ?? [], [data]);
   const allCandidates = useMemo(() => data?.candidates ?? [], [data]);
   const batches = useMemo(() => data?.batches ?? [], [data]);
@@ -172,7 +212,6 @@ export function HireMindApp() {
       patch: { status?: CandidateStatus; recruiterNotes?: string }
     ) => {
       const prevData = data;
-      // Optimistic update for instant UI responsiveness
       setData((cur) => {
         if (!cur) return cur;
         return {
@@ -257,7 +296,7 @@ export function HireMindApp() {
       body: JSON.stringify({ action: "load_demo" }),
     });
     if (!res.ok) {
-      addToast("error", "Failed to reload demo dataset.");
+      addToast("error", "Failed to restore starter dataset.");
       return;
     }
     setSelectedJobId("__all__");
@@ -284,159 +323,247 @@ export function HireMindApp() {
     addToast("info", "Workspace cleared. Ready for fresh PDF uploads.");
   };
 
-  const navItems: Array<{
-    id: NavTab;
+  const navGroups: Array<{
     label: string;
-    icon: typeof LayoutDashboard;
-    badge?: string | number;
+    items: Array<{
+      id: NavTab;
+      label: string;
+      icon: typeof LayoutDashboard;
+      badge?: string | number;
+    }>;
   }> = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "screening", label: "Batch Screening", icon: UploadCloud },
     {
-      id: "candidates",
-      label: "Candidates",
-      icon: Users,
-      badge: candidates.length,
+      label: "Hiring Pipeline",
+      items: [
+        { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+        { id: "new_project", label: "New Hiring Project", icon: FolderPlus },
+        { id: "screening", label: "Resume Screening", icon: UploadCloud },
+        {
+          id: "candidates",
+          label: "Candidate Results",
+          icon: Users,
+          badge: candidates.length,
+        },
+        {
+          id: "compare",
+          label: "Compare Finalists",
+          icon: Scale,
+          badge: compareIds.length > 0 ? compareIds.length : undefined,
+        },
+      ],
     },
     {
-      id: "compare",
-      label: "Compare",
-      icon: Scale,
-      badge: compareIds.length > 0 ? compareIds.length : undefined,
+      label: "AI Copilot",
+      items: [
+        { id: "studio", label: "AI Job Generator", icon: Megaphone },
+        { id: "platforms", label: "Platform Advisor", icon: Globe2 },
+        { id: "chat", label: "AI Recruiter Chat", icon: MessageSquareText },
+      ],
     },
-    { id: "studio", label: "Job Post Studio", icon: Megaphone },
-    { id: "settings", label: "System & Guardrails", icon: Settings },
+    {
+      label: "Workspace",
+      items: [{ id: "settings", label: "System & Guardrails", icon: Settings }],
+    },
   ];
 
   const inspectedJob = inspectedCandidate
     ? jobs.find((j) => j.id === inspectedCandidate.jobId) || null
     : null;
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#0F172A] text-slate-300">
-      <div className="px-5 py-5 border-b border-slate-800/80 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-950/50">
-            <BrainCircuit className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-white tracking-tight leading-none">
-              HireMind AI
-            </p>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Recruiter Copilot
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white"
+  const renderSidebar = (isMobile = false) => {
+    const collapsed = !isMobile && sidebarCollapsed;
+    return (
+      <div className="flex flex-col h-full bg-white dark:bg-zinc-950 border-r border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 transition-all duration-200">
+        {/* Brand Header */}
+        <div
+          className={cn(
+            "h-16 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center shrink-0",
+            collapsed ? "justify-center px-2" : "justify-between px-4"
+          )}
         >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-xs shrink-0">
+              <BrainCircuit className="h-4.5 w-4.5" />
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50 tracking-tight leading-none truncate">
+                  HireMind AI
+                </p>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+                  Talent Intelligence
+                </p>
+              </div>
+            )}
+          </div>
+          {!isMobile && !collapsed && (
             <button
-              key={item.id}
               type="button"
-              onClick={() => {
-                setActiveTab(item.id);
-                setMobileMenuOpen(false);
-              }}
-              className={cn(
-                "w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer",
-                active
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
-              )}
+              onClick={() => setSidebarCollapsed(true)}
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+              title="Collapse sidebar"
             >
-              <span className="flex items-center gap-2.5">
-                <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
-              </span>
-              {item.badge !== undefined && (
-                <span
-                  className={cn(
-                    "px-1.5 py-0.5 rounded-md font-mono text-[10px] tabular-nums",
-                    active
-                      ? "bg-indigo-500 text-white"
-                      : "bg-slate-800 text-slate-300"
-                  )}
-                >
-                  {item.badge}
-                </span>
-              )}
+              <PanelLeftClose className="h-4 w-4" />
             </button>
-          );
-        })}
-      </nav>
-
-      <div className="p-4 border-t border-slate-800/80 space-y-2 text-[11px]">
-        <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2">
-          <div className="flex items-center gap-2 text-slate-200 font-semibold">
-            <Sparkles className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
-            <span className="truncate">
-              {data?.system.aiMode === "local_heuristic"
-                ? "Heuristic Scorer"
-                : data?.system.aiProviderLabel || "AI Engine"}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 text-slate-400">
-            <Database className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-            <span className="truncate">
-              {data?.system.storageMode === "supabase"
-                ? "Supabase Connected"
-                : "Local File Store"}
-            </span>
-          </div>
+          )}
+          {isMobile && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
+
+        {/* Navigation Groups */}
+        <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5">
+          {collapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(false)}
+              className="w-full flex items-center justify-center p-2 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer mb-2"
+              title="Expand sidebar"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          )}
+
+          {navGroups.map((group) => (
+            <div key={group.label} className="space-y-1">
+              {!collapsed && (
+                <p className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-1.5">
+                  {group.label}
+                </p>
+              )}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={collapsed ? item.label : undefined}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center rounded-lg text-xs font-medium transition-all cursor-pointer",
+                      collapsed
+                        ? "justify-center p-2.5"
+                        : "justify-between gap-2 px-2.5 py-2",
+                      active
+                        ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold shadow-[inset_0_0_0_1px_rgba(79,70,229,0.18)]"
+                        : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={cn(
+                          "h-4 w-4 shrink-0",
+                          active
+                            ? "text-indigo-600 dark:text-indigo-400"
+                            : "text-zinc-400 dark:text-zinc-500"
+                        )}
+                      />
+                      {!collapsed && (
+                        <span className="truncate">{item.label}</span>
+                      )}
+                    </span>
+                    {!collapsed && item.badge !== undefined && (
+                      <span
+                        className={cn(
+                          "px-1.5 py-0.5 rounded-md font-mono text-[10px] tabular-nums",
+                          active
+                            ? "bg-indigo-600 text-white"
+                            : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                        )}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Footer System Pill */}
+        {!collapsed && (
+          <div className="p-3 border-t border-zinc-200/80 dark:border-zinc-800 text-[11px]">
+            <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3 space-y-1.5">
+              <div className="flex items-center gap-2 text-zinc-800 dark:text-zinc-200 font-semibold">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <span className="truncate">
+                  {data?.system.aiMode === "local_heuristic"
+                    ? "Heuristic Scorer"
+                    : data?.system.aiProviderLabel || "AI Engine"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                <Database className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="truncate">
+                  {data?.system.storageMode === "supabase"
+                    ? "Supabase Connected"
+                    : "Local Store"}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC]">
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
-        {sidebarContent}
+    <div className="min-h-screen flex bg-[#FAFAFA] dark:bg-zinc-950">
+      {/* Desktop Collapsible Sidebar */}
+      <aside
+        className={cn(
+          "hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200",
+          sidebarCollapsed ? "w-[68px]" : "w-64"
+        )}
+      >
+        {renderSidebar(false)}
       </aside>
 
+      {/* Mobile Sidebar Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/50"
+            className="fixed inset-0 bg-zinc-950/50 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-64 max-w-[80vw] h-full z-10">
-            {sidebarContent}
+          <div className="relative w-64 max-w-[82vw] h-full z-10">
+            {renderSidebar(true)}
           </div>
         </div>
       )}
 
+      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
 
             <div className="flex items-center gap-2 min-w-0">
-              <Briefcase className="h-4 w-4 text-slate-400 hidden sm:block shrink-0" />
+              <Briefcase className="h-4 w-4 text-zinc-400 hidden sm:block shrink-0" />
               <select
                 value={selectedJobId}
                 onChange={(e) => setSelectedJobId(e.target.value)}
                 aria-label="Filter workspace by job requisition"
-                className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-semibold text-slate-800 max-w-[260px] sm:max-w-xs truncate focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-100 max-w-[240px] sm:max-w-xs truncate focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
               >
                 <option value="__all__">
                   All Requisitions ({allCandidates.length} candidates)
@@ -450,21 +577,36 @@ export function HireMindApp() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label="Toggle dark mode"
+            >
+              {darkMode ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+
             {compareIds.length > 0 && (
               <button
                 type="button"
                 onClick={() => setActiveTab("compare")}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 cursor-pointer"
               >
                 <Scale className="h-3.5 w-3.5" />
                 Compare ({compareIds.length})
               </button>
             )}
+
             <button
               type="button"
               onClick={() => setActiveTab("screening")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 shadow-xs transition-colors cursor-pointer"
             >
               <UploadCloud className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Screen Resumes</span>
@@ -473,9 +615,10 @@ export function HireMindApp() {
           </div>
         </header>
 
+        {/* Workspace View */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {loading && !data ? (
-            <div className="h-80 flex flex-col items-center justify-center gap-3 text-slate-500">
+            <div className="h-80 flex flex-col items-center justify-center gap-3 text-zinc-500">
               <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
               <p className="text-xs font-medium">Loading HireMind AI workspace...</p>
             </div>
@@ -486,7 +629,7 @@ export function HireMindApp() {
                   metrics={metrics}
                   candidates={candidates}
                   jobs={jobs}
-                  batches={batches}
+                  batches={data.batches}
                   system={data.system}
                   compareIds={compareIds}
                   selectedJobId={selectedJobId}
@@ -498,6 +641,23 @@ export function HireMindApp() {
                       status: c.status === "shortlisted" ? "new" : "shortlisted",
                     })
                   }
+                />
+              )}
+
+              {activeTab === "new_project" && (
+                <NewProjectView
+                  jobs={jobs}
+                  onCreateJob={async (jobId, nextTab) => {
+                    await fetchOverview();
+                    setSelectedJobId(jobId);
+                    if (nextTab !== "stay") setActiveTab(nextTab);
+                  }}
+                  onDeleteJob={handleDeleteJob}
+                  onSelectJob={(jobId) => {
+                    setSelectedJobId(jobId);
+                    setActiveTab("screening");
+                  }}
+                  onToast={addToast}
                 />
               )}
 
@@ -556,6 +716,25 @@ export function HireMindApp() {
                   system={data.system}
                   onRefresh={fetchOverview}
                   onToast={addToast}
+                />
+              )}
+
+              {activeTab === "platforms" && (
+                <PlatformsView
+                  jobs={jobs}
+                  jobPostings={data.jobPostings}
+                  onRefresh={fetchOverview}
+                  onGoToStudio={() => setActiveTab("studio")}
+                  onToast={addToast}
+                />
+              )}
+
+              {activeTab === "chat" && (
+                <RecruiterChatView
+                  candidates={candidates}
+                  selectedJobId={selectedJobId}
+                  system={data.system}
+                  onSelectCandidate={(c) => setInspectedCandidateId(c.id)}
                 />
               )}
 

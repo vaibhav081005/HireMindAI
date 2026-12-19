@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   Users,
@@ -41,6 +41,8 @@ import {
 } from "@/lib/utils";
 import { ScoreRing } from "../ui/ScoreRing";
 
+import type { NavTab } from "../HireMindApp";
+
 interface OverviewViewProps {
   metrics: DashboardMetrics;
   candidates: Candidate[];
@@ -49,7 +51,7 @@ interface OverviewViewProps {
   system: SystemStatus | null;
   compareIds: string[];
   selectedJobId: string;
-  onNavigate: (tab: "screening" | "candidates" | "compare" | "studio" | "settings") => void;
+  onNavigate: (tab: NavTab) => void;
   onSelectCandidate: (candidate: Candidate) => void;
   onToggleCompare: (id: string) => void;
   onQuickShortlist: (candidate: Candidate) => Promise<void>;
@@ -83,7 +85,7 @@ export function OverviewView({
       value: metrics.totalResumes,
       sub: `${metrics.batchesProcessed} batch${metrics.batchesProcessed === 1 ? "" : "es"} processed`,
       icon: FileStack,
-      iconBg: "bg-slate-100 text-slate-700",
+      iconBg: "bg-slate-100 text-zinc-700 dark:text-zinc-300",
     },
     {
       label: "Candidates Analysed",
@@ -111,22 +113,22 @@ export function OverviewView({
   return (
     <div className="space-y-6 animate-fade-in-up">
       {/* Executive Welcome / Action Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-white to-indigo-50/40 p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-indigo-500/6 blur-2xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-gradient-to-br from-white via-white to-indigo-50/40 dark:from-zinc-900 dark:via-zinc-900 dark:to-indigo-950/30 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-indigo-500/8 blur-2xl pointer-events-none" />
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
               <ShieldCheck className="h-3.5 w-3.5" />
               Bias-Mitigated Screening
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-              Explainable 0–100 Rubric
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+              Explainable 0â€“100 Rubric
             </span>
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
             Surface your strongest hires in minutes, with evidence behind every score.
           </h2>
-          <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1.5 leading-relaxed">
             Upload a batch of PDF resumes against any role to extract structured profiles, rank suitability fairly, compare finalists side by side, and draft ready-to-publish job postings.
           </p>
         </div>
@@ -141,11 +143,11 @@ export function OverviewView({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate("studio")}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-all cursor-pointer"
+            onClick={() => onNavigate("new_project")}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-100 text-sm font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer"
           >
-            <Sparkles className="h-4 w-4 text-indigo-600" />
-            Generate Job Post
+            <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            New Hiring Project
           </button>
         </div>
       </div>
@@ -157,20 +159,20 @@ export function OverviewView({
           return (
             <div
               key={kpi.label}
-              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 hover:shadow-sm transition-all"
+              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 hover:shadow-sm transition-all"
             >
               <div className="flex items-start justify-between">
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   {kpi.label}
                 </span>
                 <span className={cn("p-2 rounded-lg", kpi.iconBg)}>
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <p className="text-3xl font-bold text-slate-900 mt-3 tabular-nums tracking-tight">
+              <p className="text-3xl font-bold text-zinc-900 dark:text-zinc-50 mt-3 tabular-nums tracking-tight">
                 {kpi.value}
               </p>
-              <p className="text-xs text-slate-500 mt-1">{kpi.sub}</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{kpi.sub}</p>
             </div>
           );
         })}
@@ -179,13 +181,13 @@ export function OverviewView({
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Score Distribution */}
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="lg:col-span-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                 Match Score Distribution
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Candidate spread across weighted suitability tiers
               </p>
             </div>
@@ -225,7 +227,7 @@ export function OverviewView({
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-slate-400">
+              <div className="h-full flex items-center justify-center text-xs text-zinc-400 dark:text-zinc-500">
                 Upload resumes to visualize score distribution.
               </div>
             )}
@@ -233,9 +235,9 @@ export function OverviewView({
         </div>
 
         {/* Pipeline Status Donut */}
-        <div className="lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
-          <h3 className="text-sm font-semibold text-slate-900">Pipeline Stage</h3>
-          <p className="text-xs text-slate-500 mb-3">Human review decisions</p>
+        <div className="lg:col-span-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col">
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Pipeline Stage</h3>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3">Human review decisions</p>
           {metrics.statusBreakdown.length > 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center">
               <div className="h-40 w-full">
@@ -272,8 +274,8 @@ export function OverviewView({
                       className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: item.fill }}
                     />
-                    <span className="text-slate-600 truncate">{item.name}</span>
-                    <span className="font-mono font-semibold text-slate-900 ml-auto tabular-nums">
+                    <span className="text-zinc-600 dark:text-zinc-400 truncate">{item.name}</span>
+                    <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-50 ml-auto tabular-nums">
                       {item.value}
                     </span>
                   </div>
@@ -281,18 +283,18 @@ export function OverviewView({
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-xs text-slate-400">
+            <div className="flex-1 flex items-center justify-center text-xs text-zinc-400 dark:text-zinc-500">
               No candidates yet.
             </div>
           )}
         </div>
 
         {/* Common Skill Gaps */}
-        <div className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-slate-900">
+        <div className="lg:col-span-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
             Talent Pool Skill Coverage
           </h3>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
             Matched vs missing required skills
           </p>
           {metrics.skillGaps.length > 0 ? (
@@ -303,11 +305,11 @@ export function OverviewView({
                 return (
                   <div key={item.skill}>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-medium text-slate-800 truncate pr-2">
+                      <span className="font-medium text-zinc-800 dark:text-zinc-100 truncate pr-2">
                         {item.skill}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-500 tabular-nums shrink-0">
-                        {item.matchedCount} have · {item.missingCount} miss
+                      <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">
+                        {item.matchedCount} have Â· {item.missingCount} miss
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-rose-100 overflow-hidden flex">
@@ -321,7 +323,7 @@ export function OverviewView({
               })}
             </div>
           ) : (
-            <div className="h-44 flex items-center justify-center text-xs text-slate-400">
+            <div className="h-44 flex items-center justify-center text-xs text-zinc-400 dark:text-zinc-500">
               Screen resumes to detect skill gaps across applicants.
             </div>
           )}
@@ -330,14 +332,14 @@ export function OverviewView({
 
       {/* Bottom Row: Top Recommended Picks + Recent Batches */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-8 rounded-2xl border border-slate-200 bg-white overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="xl:col-span-8 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+          <div className="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                 Top Recommended Candidates
               </h3>
-              <p className="text-xs text-slate-500">
-                Ranked strictly on job-related evidence — human review required
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Ranked strictly on job-related evidence â€” human review required
               </p>
             </div>
             <button
@@ -350,7 +352,7 @@ export function OverviewView({
             </button>
           </div>
           {topCandidates.length > 0 ? (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
               {topCandidates.map((c, idx) => {
                 const tier = getTierMeta(c.recommendationTier);
                 const statusMeta = getStatusMeta(c.status);
@@ -358,10 +360,10 @@ export function OverviewView({
                 return (
                   <div
                     key={c.id}
-                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-slate-50/70 transition-colors"
+                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50 transition-colors"
                   >
                     <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                      <span className="font-mono text-xs font-semibold text-slate-400 w-5 shrink-0 tabular-nums">
+                      <span className="font-mono text-xs font-semibold text-zinc-400 dark:text-zinc-500 w-5 shrink-0 tabular-nums">
                         #{idx + 1}
                       </span>
                       <ScoreRing score={c.matchScore} size={46} strokeWidth={4.5} />
@@ -370,7 +372,7 @@ export function OverviewView({
                           <button
                             type="button"
                             onClick={() => onSelectCandidate(c)}
-                            className="text-sm font-semibold text-slate-900 hover:text-indigo-700 truncate cursor-pointer"
+                            className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 hover:text-indigo-700 truncate cursor-pointer"
                           >
                             {c.fullName}
                           </button>
@@ -391,8 +393,8 @@ export function OverviewView({
                             {statusMeta.label}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">
-                          {c.headline} · {jobMap.get(c.jobId) || "Open Role"}
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                          {c.headline} Â· {jobMap.get(c.jobId) || "Open Role"}
                         </p>
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {c.matchedSkills.slice(0, 4).map((s) => (
@@ -422,7 +424,7 @@ export function OverviewView({
                           "px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer",
                           c.status === "shortlisted"
                             ? "bg-emerald-600 text-white border-emerald-600"
-                            : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-emerald-700"
+                            : "bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 hover:text-emerald-700"
                         )}
                       >
                         {c.status === "shortlisted" ? "Shortlisted" : "Shortlist"}
@@ -434,7 +436,7 @@ export function OverviewView({
                           "p-1.5 rounded-lg border transition-colors cursor-pointer",
                           inCompare
                             ? "bg-indigo-600 text-white border-indigo-600"
-                            : "bg-white text-slate-500 border-slate-200 hover:text-indigo-700 hover:border-indigo-300"
+                            : "bg-white text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:text-indigo-700 hover:border-indigo-300"
                         )}
                         title={inCompare ? "Remove from comparison" : "Add to comparison"}
                       >
@@ -454,10 +456,10 @@ export function OverviewView({
             </div>
           ) : (
             <div className="p-10 text-center">
-              <p className="text-sm font-medium text-slate-700">
+              <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 No candidates analysed yet
               </p>
-              <p className="text-xs text-slate-500 mt-1 mb-4">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 mb-4">
                 Start by uploading a batch of PDF resumes on the Screening page.
               </p>
               <button
@@ -473,12 +475,12 @@ export function OverviewView({
         </div>
 
         {/* Recent Screening Batches */}
-        <div className="xl:col-span-4 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
+        <div className="xl:col-span-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
               Recent Screening Runs
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
               {recentBatches.length} shown
             </span>
           </div>
@@ -487,13 +489,13 @@ export function OverviewView({
               {recentBatches.map((b) => (
                 <div
                   key={b.id}
-                  className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5"
+                  className="rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/60 p-3.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-semibold text-slate-900 leading-snug">
+                    <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-50 leading-snug">
                       {b.label}
                     </p>
-                    <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                    <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 shrink-0">
                       {formatRelativeDate(b.createdAt)}
                     </span>
                   </div>
@@ -514,7 +516,7 @@ export function OverviewView({
                         {b.errorCount} err
                       </span>
                     )}
-                    <span className="ml-auto px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px] text-slate-600">
+                    <span className="ml-auto px-1.5 py-0.5 rounded bg-white border border-zinc-200/80 dark:border-zinc-800 font-mono text-[10px] text-zinc-600 dark:text-zinc-400">
                       {getEngineLabel(b.engineMode)}
                     </span>
                   </div>
@@ -522,13 +524,13 @@ export function OverviewView({
               ))}
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-xs text-slate-400">
+            <div className="flex-1 flex items-center justify-center text-xs text-zinc-400 dark:text-zinc-500">
               No screening runs recorded yet.
             </div>
           )}
 
           {/* Responsible AI Footer Card */}
-          <div className="mt-4 pt-4 border-t border-slate-100 flex items-start gap-2.5 text-[11px] text-slate-500">
+          <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800/80 flex items-start gap-2.5 text-[11px] text-zinc-500 dark:text-zinc-400">
             <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               Protected attributes (age, gender, religion, caste, disability, photos) are excluded from every rubric. Final hiring decisions always remain human-led.

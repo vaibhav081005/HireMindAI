@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import {
@@ -117,7 +117,7 @@ export function CandidateDrawer({
 
   const draftedEmail =
     emailType === "invite"
-      ? `Subject: Next Steps — ${roleTitle} Interview Invitation\n\nHi ${firstName},\n\nThank you for applying for the ${roleTitle} position! Our team reviewed your resume and was especially impressed by ${topHighlight.toLowerCase()}.\n\nWe would love to invite you to a 30-minute introductory screening call to discuss your work${candidate.projects[0] ? ` (including ${candidate.projects[0].name})` : ""} and share more about the team.\n\nCould you reply with two time windows that work best for you over the next few days?\n\nBest regards,\nRecruiting Team`
+      ? `Subject: Next Steps â€” ${roleTitle} Interview Invitation\n\nHi ${firstName},\n\nThank you for applying for the ${roleTitle} position! Our team reviewed your resume and was especially impressed by ${topHighlight.toLowerCase()}.\n\nWe would love to invite you to a 30-minute introductory screening call to discuss your work${candidate.projects[0] ? ` (including ${candidate.projects[0].name})` : ""} and share more about the team.\n\nCould you reply with two time windows that work best for you over the next few days?\n\nBest regards,\nRecruiting Team`
       : `Subject: Update on your ${roleTitle} application\n\nHi ${firstName},\n\nThank you for taking the time to apply for the ${roleTitle} role. While we've decided to move forward with candidates whose background aligns slightly closer to our immediate needs, we appreciated seeing ${topHighlight.toLowerCase()}.\n\nWith your permission, we'd love to keep your profile in mind for upcoming openings that match your skills.\n\nWishing you all the best,\nRecruiting Team`;
 
   const handleCopyEmail = async () => {
@@ -128,12 +128,12 @@ export function CandidateDrawer({
 
   const handleCopyHmBrief = async () => {
     const brief = [
-      `CANDIDATE EVALUATION BRIEF — ${candidate.fullName}`,
+      `CANDIDATE EVALUATION BRIEF â€” ${candidate.fullName}`,
       `Role: ${roleTitle} | Match Score: ${candidate.matchScore}/100 (${tier.label}) | Status: ${statusMeta.label}`,
       `Experience: ${candidate.yearsExperience !== null ? `${candidate.yearsExperience} yrs` : "Not specified"} | Current: ${candidate.currentRole || "Not specified"}`,
       "",
       "SCORE BREAKDOWN:",
-      ...breakdownRows.map((r) => `- ${r.label} (${Math.round(r.data.weight * 100)}%): ${r.data.score}/100 — ${r.data.rationale}`),
+      ...breakdownRows.map((r) => `- ${r.label} (${Math.round(r.data.weight * 100)}%): ${r.data.score}/100 â€” ${r.data.rationale}`),
       "",
       `MATCHED SKILLS: ${candidate.matchedSkills.join(", ") || "None"}`,
       `MISSING SKILLS: ${candidate.missingSkills.join(", ") || "None"}`,
@@ -146,7 +146,7 @@ export function CandidateDrawer({
         ? candidate.concerns.slice(0, 3).map((c) => `- ${c.point}`)
         : ["- None flagged"]),
       "",
-      "Note: AI Recommendation — Human Review Required.",
+      "Note: AI Recommendation â€” Human Review Required.",
     ].join("\n");
     await navigator.clipboard.writeText(brief);
     setCopiedBrief(true);
@@ -162,14 +162,14 @@ export function CandidateDrawer({
       />
 
       {/* Panel */}
-      <aside className="relative w-full max-w-2xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col animate-slide-in-right">
+      <aside className="relative w-full max-w-2xl bg-white dark:bg-zinc-950 h-full shadow-2xl border-l border-zinc-200 dark:border-zinc-800 flex flex-col animate-slide-in-right">
         {/* Sticky Top Header */}
-        <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/70 flex items-start justify-between gap-4 shrink-0">
+        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 flex items-start justify-between gap-4 shrink-0">
           <div className="flex items-start gap-4 min-w-0">
             <ScoreRing score={candidate.matchScore} size={64} strokeWidth={6} />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h2 className="text-xl font-bold text-slate-900 truncate">
+                <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 truncate">
                   {candidate.fullName}
                 </h2>
                 <span
@@ -189,10 +189,10 @@ export function CandidateDrawer({
                   {statusMeta.label}
                 </span>
               </div>
-              <p className="text-sm text-slate-600 truncate">
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 truncate">
                 {candidate.headline}
               </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs text-zinc-500 dark:text-zinc-400">
                 {job && (
                   <span className="inline-flex items-center gap-1 font-medium text-indigo-700">
                     <Briefcase className="h-3.5 w-3.5" />
@@ -205,7 +205,7 @@ export function CandidateDrawer({
                     {candidate.location}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 bg-white border border-zinc-200/80 dark:border-zinc-800 px-1.5 py-0.5 rounded">
                   {getEngineLabel(candidate.engineMode)}
                 </span>
               </div>
@@ -214,7 +214,7 @@ export function CandidateDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors"
+            className="p-2 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:text-zinc-300 hover:bg-slate-200/70 transition-colors"
             aria-label="Close candidate profile"
           >
             <X className="h-5 w-5" />
@@ -222,7 +222,7 @@ export function CandidateDrawer({
         </div>
 
         {/* Action Strip */}
-        <div className="px-6 py-3 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="px-6 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -232,7 +232,7 @@ export function CandidateDrawer({
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer",
                 candidate.status === "shortlisted"
                   ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                  : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50/60"
+                  : "bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50/60"
               )}
             >
               <BookmarkCheck className="h-3.5 w-3.5" />
@@ -246,7 +246,7 @@ export function CandidateDrawer({
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer",
                 candidate.status === "maybe"
                   ? "bg-amber-500 text-white border-amber-500 shadow-xs"
-                  : "bg-white text-slate-700 border-slate-200 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50/60"
+                  : "bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50/60"
               )}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -260,7 +260,7 @@ export function CandidateDrawer({
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer",
                 candidate.status === "archived"
                   ? "bg-slate-700 text-white border-slate-700"
-                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                  : "bg-white text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-slate-100"
               )}
             >
               <Archive className="h-3.5 w-3.5" />
@@ -271,7 +271,7 @@ export function CandidateDrawer({
             <button
               type="button"
               onClick={handleCopyHmBrief}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer"
               title="Copy formatted evaluation brief for Hiring Manager"
             >
               {copiedBrief ? (
@@ -298,7 +298,7 @@ export function CandidateDrawer({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                 title="Remove candidate"
               >
                 <Trash2 className="h-4 w-4" />
@@ -320,9 +320,9 @@ export function CandidateDrawer({
           {/* Responsible AI & Demo Notice */}
           <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 flex items-start gap-2.5">
             <ShieldCheck className="h-4 w-4 text-indigo-600 mt-0.5 shrink-0" />
-            <div className="text-xs text-slate-700 leading-relaxed">
+            <div className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
               <span className="font-semibold text-indigo-900">
-                AI Recommendation · Human Review Required.{" "}
+                AI Recommendation Â· Human Review Required.{" "}
               </span>
               {candidate.fairnessCheck.statement}
             </div>
@@ -330,21 +330,21 @@ export function CandidateDrawer({
 
           {/* Contact Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 flex items-center gap-2 text-xs">
-              <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="truncate text-slate-700">
+            <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 px-3 py-2 flex items-center gap-2 text-xs">
+              <Mail className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+              <span className="truncate text-zinc-700 dark:text-zinc-300">
                 {candidate.email || "Not specified"}
               </span>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 flex items-center gap-2 text-xs">
-              <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="truncate text-slate-700">
+            <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 px-3 py-2 flex items-center gap-2 text-xs">
+              <Phone className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+              <span className="truncate text-zinc-700 dark:text-zinc-300">
                 {candidate.phone || "Not specified"}
               </span>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 flex items-center gap-2 text-xs">
-              <FileText className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="truncate text-slate-700" title={candidate.fileName}>
+            <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 px-3 py-2 flex items-center gap-2 text-xs">
+              <FileText className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+              <span className="truncate text-zinc-700 dark:text-zinc-300" title={candidate.fileName}>
                 {candidate.fileName}
               </span>
             </div>
@@ -352,25 +352,25 @@ export function CandidateDrawer({
 
           {/* Executive Recommendation Summary */}
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
               Recruiter Summary
             </h3>
-            <p className="text-sm text-slate-800 leading-relaxed bg-white rounded-xl border border-slate-200 p-4">
+            <p className="text-sm text-zinc-800 dark:text-zinc-100 leading-relaxed bg-white rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-4">
               {candidate.recommendationSummary}
             </p>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">
               {candidate.summary}
             </p>
           </section>
 
           {/* Weighted Explainable Rubric */}
-          <section className="rounded-xl border border-slate-200 bg-slate-50/40 p-4">
+          <section className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40 p-4">
             <div className="flex items-center justify-between mb-3.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
                 Explainable Score Breakdown
               </h3>
-              <span className="font-mono text-xs font-semibold text-slate-700 tabular-nums">
+              <span className="font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums">
                 Total: {candidate.matchScore} / 100
               </span>
             </div>
@@ -387,13 +387,13 @@ export function CandidateDrawer({
                 return (
                   <div key={key}>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-medium text-slate-800">
+                      <span className="font-medium text-zinc-800 dark:text-zinc-100">
                         {label}{" "}
-                        <span className="text-slate-400 font-normal">
+                        <span className="text-zinc-400 dark:text-zinc-500 font-normal">
                           ({Math.round(data.weight * 100)}%)
                         </span>
                       </span>
-                      <span className="font-mono font-semibold text-slate-800 tabular-nums">
+                      <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-100 tabular-nums">
                         {data.score}/100
                       </span>
                     </div>
@@ -403,7 +403,7 @@ export function CandidateDrawer({
                         style={{ width: `${Math.min(100, Math.max(0, data.score))}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">{data.rationale}</p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{data.rationale}</p>
                   </div>
                 );
               })}
@@ -412,7 +412,7 @@ export function CandidateDrawer({
 
           {/* Skills Matrix */}
           <section className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Skills Alignment
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -432,7 +432,7 @@ export function CandidateDrawer({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500">None explicitly detected.</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">None explicitly detected.</p>
                 )}
               </div>
               <div className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5">
@@ -458,15 +458,15 @@ export function CandidateDrawer({
               </div>
             </div>
             {candidate.bonusSkills.length > 0 && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-                <p className="text-xs font-semibold text-slate-700 mb-2">
+              <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-3.5">
+                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
                   Additional / Bonus Skills ({candidate.bonusSkills.length})
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {candidate.bonusSkills.map((s) => (
                     <span
                       key={s}
-                      className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] font-medium"
+                      className="px-2 py-0.5 rounded-md bg-white border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium"
                     >
                       {s}
                     </span>
@@ -488,16 +488,16 @@ export function CandidateDrawer({
                   candidate.strengths.map((st, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-slate-200 bg-white p-3.5"
+                      className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5"
                     >
-                      <p className="text-xs font-semibold text-slate-900">{st.point}</p>
-                      <p className="text-xs text-slate-500 mt-1 border-l-2 border-emerald-400 pl-2.5 italic">
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-50">{st.point}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 border-l-2 border-emerald-400 pl-2.5 italic">
                         {st.evidence}
                       </p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-slate-500">No standout strengths extracted.</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">No standout strengths extracted.</p>
                 )}
               </div>
             </section>
@@ -512,16 +512,16 @@ export function CandidateDrawer({
                   candidate.concerns.map((c, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-slate-200 bg-white p-3.5"
+                      className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5"
                     >
-                      <p className="text-xs font-semibold text-slate-900">{c.point}</p>
-                      <p className="text-xs text-slate-500 mt-1 border-l-2 border-amber-400 pl-2.5">
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-50">{c.point}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 border-l-2 border-amber-400 pl-2.5">
                         {c.evidence}
                       </p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-slate-500">No major gaps flagged.</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">No major gaps flagged.</p>
                 )}
               </div>
             </section>
@@ -529,12 +529,12 @@ export function CandidateDrawer({
 
           {/* Experience Timeline */}
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2.5 flex items-center gap-1.5">
               <Briefcase className="h-3.5 w-3.5" />
               Extracted Experience
             </h3>
             {candidate.experience.length > 0 ? (
-              <div className="space-y-3 border-l-2 border-slate-200 pl-4 ml-1">
+              <div className="space-y-3 border-l-2 border-zinc-200/80 dark:border-zinc-800 pl-4 ml-1">
                 {candidate.experience.map((exp, idx) => (
                   <div key={idx} className="relative">
                     <span
@@ -544,18 +544,18 @@ export function CandidateDrawer({
                       )}
                     />
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                         {exp.role}{" "}
-                        <span className="font-normal text-slate-500">
-                          · {exp.company}
+                        <span className="font-normal text-zinc-500 dark:text-zinc-400">
+                          Â· {exp.company}
                         </span>
                       </p>
-                      <span className="text-[11px] font-mono text-slate-500">
+                      <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                         {exp.duration}
                       </span>
                     </div>
                     {exp.highlights.length > 0 && (
-                      <ul className="mt-1.5 space-y-1 text-xs text-slate-600 list-disc list-inside">
+                      <ul className="mt-1.5 space-y-1 text-xs text-zinc-600 dark:text-zinc-400 list-disc list-inside">
                         {exp.highlights.map((h, hIdx) => (
                           <li key={hIdx} className="leading-relaxed">
                             {h}
@@ -567,7 +567,7 @@ export function CandidateDrawer({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500 italic">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 italic">
                 Not specified in structured format in the uploaded resume.
               </p>
             )}
@@ -575,7 +575,7 @@ export function CandidateDrawer({
 
           {/* Projects */}
           <section>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2.5 flex items-center gap-1.5">
               <FolderGit2 className="h-3.5 w-3.5" />
               Relevant Projects
             </h3>
@@ -584,10 +584,10 @@ export function CandidateDrawer({
                 {candidate.projects.map((p, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5"
+                    className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 p-3.5"
                   >
-                    <p className="text-xs font-semibold text-slate-900">{p.name}</p>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-50">{p.name}</p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
                       {p.description}
                     </p>
                     {p.technologies.length > 0 && (
@@ -595,7 +595,7 @@ export function CandidateDrawer({
                         {p.technologies.map((t) => (
                           <span
                             key={t}
-                            className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-medium text-slate-600"
+                            className="px-1.5 py-0.5 rounded bg-white border border-zinc-200/80 dark:border-zinc-800 text-[10px] font-medium text-zinc-600 dark:text-zinc-400"
                           >
                             {t}
                           </span>
@@ -606,7 +606,7 @@ export function CandidateDrawer({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500 italic">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 italic">
                 No dedicated project entries listed in the resume.
               </p>
             )}
@@ -615,7 +615,7 @@ export function CandidateDrawer({
           {/* Education & Certifications */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2 flex items-center gap-1.5">
                 <GraduationCap className="h-3.5 w-3.5" />
                 Education
               </h3>
@@ -624,23 +624,23 @@ export function CandidateDrawer({
                   {candidate.education.map((edu, idx) => (
                     <div
                       key={idx}
-                      className="rounded-lg border border-slate-200 p-3 bg-white"
+                      className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 p-3 bg-white"
                     >
-                      <p className="text-xs font-semibold text-slate-900">{edu.degree}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-50">{edu.degree}</p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                         {edu.institution}
-                        {edu.year ? ` · ${edu.year}` : ""}
+                        {edu.year ? ` Â· ${edu.year}` : ""}
                       </p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 italic">Not specified in resume.</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 italic">Not specified in resume.</p>
               )}
             </section>
 
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2 flex items-center gap-1.5">
                 <Award className="h-3.5 w-3.5" />
                 Certifications
               </h3>
@@ -649,26 +649,26 @@ export function CandidateDrawer({
                   {candidate.certifications.map((cert, idx) => (
                     <li
                       key={idx}
-                      className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
+                      className="text-xs text-zinc-700 dark:text-zinc-300 bg-slate-50 border border-zinc-200/80 dark:border-zinc-800 rounded-lg px-3 py-2"
                     >
                       {cert}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-slate-500 italic">None listed in resume.</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 italic">None listed in resume.</p>
               )}
             </section>
           </div>
 
           {/* Suggested Interview Questions */}
           {candidate.interviewQuestions.length > 0 && (
-            <section className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2.5 flex items-center gap-1.5">
+            <section className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-2.5 flex items-center gap-1.5">
                 <MessageSquareText className="h-3.5 w-3.5 text-indigo-600" />
                 Suggested Screening Questions
               </h3>
-              <ol className="space-y-2 list-decimal list-inside text-xs text-slate-700">
+              <ol className="space-y-2 list-decimal list-inside text-xs text-zinc-700 dark:text-zinc-300">
                 {candidate.interviewQuestions.map((q, idx) => (
                   <li key={idx} className="leading-relaxed">
                     {q}
@@ -693,7 +693,7 @@ export function CandidateDrawer({
                     "px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
                     emailType === "invite"
                       ? "bg-indigo-600 text-white"
-                      : "bg-white text-slate-600 border border-slate-200"
+                      : "bg-white text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800"
                   )}
                 >
                   Interview Invite
@@ -705,7 +705,7 @@ export function CandidateDrawer({
                     "px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
                     emailType === "keep_in_touch"
                       ? "bg-slate-800 text-white"
-                      : "bg-white text-slate-600 border border-slate-200"
+                      : "bg-white text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800"
                   )}
                 >
                   Keep in Touch
@@ -713,7 +713,7 @@ export function CandidateDrawer({
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-800 text-[11px] font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-zinc-200/80 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 text-[11px] font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   {copiedEmail ? (
                     <Check className="h-3 w-3 text-emerald-600" />
@@ -724,7 +724,7 @@ export function CandidateDrawer({
                 </button>
               </div>
             </div>
-            <pre className="rounded-lg bg-white border border-slate-200 p-3 text-[11px] text-slate-700 whitespace-pre-wrap font-sans leading-relaxed">
+            <pre className="rounded-lg bg-white border border-zinc-200/80 dark:border-zinc-800 p-3 text-[11px] text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed">
               {draftedEmail}
             </pre>
           </section>
@@ -732,7 +732,7 @@ export function CandidateDrawer({
           {/* Recruiter Notes */}
           <section>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Recruiter Notes
               </h3>
               <button
@@ -750,16 +750,16 @@ export function CandidateDrawer({
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
               placeholder="Add interview feedback, compensation expectations, notice period, or hiring manager thoughts..."
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 resize-none"
+              className="w-full rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-xs text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 resize-none"
             />
           </section>
 
           {/* Toggleable Extracted Sanitized Text */}
-          <section className="pt-2 border-t border-slate-200">
+          <section className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800">
             <button
               type="button"
               onClick={() => setShowRawText((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-indigo-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-indigo-700 cursor-pointer"
             >
               <Info className="h-3.5 w-3.5" />
               {showRawText ? "Hide" : "Inspect"} Bias-Sanitized Resume Text
