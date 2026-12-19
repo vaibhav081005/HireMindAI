@@ -1,8 +1,8 @@
 import type { Candidate, HireMindStore, Job, JobPosting, ScreeningBatch } from "@/types/recruitment";
 import { EXCLUDED_PROTECTED_ATTRIBUTES } from "../ai/fairness";
 
-export const DEMO_JOB_ID = "demo-job-fullstack-001";
-export const DEMO_JOB_2_ID = "demo-job-ai-eng-002";
+export const DEMO_JOB_ID = "00000000-0000-4000-8000-000000000001";
+export const DEMO_JOB_2_ID = "00000000-0000-4000-8000-000000000002";
 
 export function buildDemoSeed(): HireMindStore {
   const now = Date.now();
@@ -88,7 +88,7 @@ Nice to have:
 
   const batches: ScreeningBatch[] = [
     {
-      id: "demo-batch-001",
+      id: "00000000-0000-4000-8000-000000000101",
       jobId: DEMO_JOB_ID,
       label: "Sample Batch — Full-Stack Q4 Funnel",
       totalFiles: 8,
@@ -99,7 +99,7 @@ Nice to have:
       createdAt: hoursAgo(6),
     },
     {
-      id: "demo-batch-002",
+      id: "00000000-0000-4000-8000-000000000102",
       jobId: DEMO_JOB_2_ID,
       label: "Sample Batch — Applied AI Inbound",
       totalFiles: 3,
@@ -121,9 +121,9 @@ Nice to have:
 
   const candidates: Candidate[] = [
     {
-      id: "demo-cand-001",
+      id: "00000000-0000-4000-8000-000000001001",
       jobId: DEMO_JOB_ID,
-      batchId: "demo-batch-001",
+      batchId: "00000000-0000-4000-8000-000000000101",
       fileName: "ananya_kulkarni_senior_fullstack.pdf",
       fileHash: "demo-hash-001",
       storagePath: null,
@@ -211,9 +211,9 @@ Nice to have:
       updatedAt: hoursAgo(2),
     },
     {
-      id: "demo-cand-002",
+      id: "00000000-0000-4000-8000-000000001002",
       jobId: DEMO_JOB_ID,
-      batchId: "demo-batch-001",
+      batchId: "00000000-0000-4000-8000-000000000101",
       fileName: "rohan_mehta_fullstack_eng.pdf",
       fileHash: "demo-hash-002",
       storagePath: null,
@@ -293,9 +293,9 @@ Nice to have:
       updatedAt: hoursAgo(3),
     },
     {
-      id: "demo-cand-003",
+      id: "00000000-0000-4000-8000-000000001003",
       jobId: DEMO_JOB_ID,
-      batchId: "demo-batch-001",
+      batchId: "00000000-0000-4000-8000-000000000101",
       fileName: "priya_nair_backend_platform.pdf",
       fileHash: "demo-hash-003",
       storagePath: null,
@@ -372,9 +372,9 @@ Nice to have:
       updatedAt: hoursAgo(4),
     },
     {
-      id: "demo-cand-004",
+      id: "00000000-0000-4000-8000-000000001004",
       jobId: DEMO_JOB_ID,
-      batchId: "demo-batch-001",
+      batchId: "00000000-0000-4000-8000-000000000101",
       fileName: "dev_sharma_software_dev.pdf",
       fileHash: "demo-hash-004",
       storagePath: null,
@@ -450,9 +450,9 @@ Nice to have:
       updatedAt: hoursAgo(6),
     },
     {
-      id: "demo-cand-005",
+      id: "00000000-0000-4000-8000-000000001005",
       jobId: DEMO_JOB_ID,
-      batchId: "demo-batch-001",
+      batchId: "00000000-0000-4000-8000-000000000101",
       fileName: "meera_iyer_frontend_lead.pdf",
       fileHash: "demo-hash-005",
       storagePath: null,
@@ -519,9 +519,9 @@ Nice to have:
       updatedAt: hoursAgo(5),
     },
     {
-      id: "demo-cand-006",
+      id: "00000000-0000-4000-8000-000000001006",
       jobId: DEMO_JOB_ID,
-      batchId: "demo-batch-001",
+      batchId: "00000000-0000-4000-8000-000000000101",
       fileName: "kabir_verma_java_spring.pdf",
       fileHash: "demo-hash-006",
       storagePath: null,
@@ -582,9 +582,9 @@ Nice to have:
       updatedAt: hoursAgo(6),
     },
     {
-      id: "demo-cand-007",
+      id: "00000000-0000-4000-8000-000000001007",
       jobId: DEMO_JOB_ID,
-      batchId: "demo-batch-001",
+      batchId: "00000000-0000-4000-8000-000000000101",
       fileName: "siddharth_rao_junior_web.pdf",
       fileHash: "demo-hash-007",
       storagePath: null,
@@ -649,9 +649,9 @@ Nice to have:
     },
     // Applied AI job candidates
     {
-      id: "demo-cand-101",
+      id: "00000000-0000-4000-8000-000000002001",
       jobId: DEMO_JOB_2_ID,
-      batchId: "demo-batch-002",
+      batchId: "00000000-0000-4000-8000-000000000102",
       fileName: "vikram_joshi_ai_engineer.pdf",
       fileHash: "demo-hash-101",
       storagePath: null,
@@ -717,9 +717,9 @@ Nice to have:
       updatedAt: hoursAgo(8),
     },
     {
-      id: "demo-cand-102",
+      id: "00000000-0000-4000-8000-000000002002",
       jobId: DEMO_JOB_2_ID,
-      batchId: "demo-batch-002",
+      batchId: "00000000-0000-4000-8000-000000000102",
       fileName: "neha_kapoor_ml_engineer.pdf",
       fileHash: "demo-hash-102",
       storagePath: null,
@@ -774,9 +774,9 @@ Nice to have:
       updatedAt: hoursAgo(12),
     },
     {
-      id: "demo-cand-103",
+      id: "00000000-0000-4000-8000-000000002003",
       jobId: DEMO_JOB_2_ID,
-      batchId: "demo-batch-002",
+      batchId: "00000000-0000-4000-8000-000000000102",
       fileName: "arjun_das_data_analyst.pdf",
       fileHash: "demo-hash-103",
       storagePath: null,
@@ -834,7 +834,7 @@ Nice to have:
 
   const jobPostings: JobPosting[] = [
     {
-      id: "demo-post-001",
+      id: "00000000-0000-4000-8000-000000003001",
       jobId: DEMO_JOB_ID,
       sourceJd: jobs[0].rawJd,
       title: "Senior Full-Stack Engineer",

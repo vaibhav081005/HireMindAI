@@ -511,6 +511,74 @@ export async function updateJobPostingRecord(
 
 export async function resetToDemoStore(): Promise<HireMindStore> {
   const seed = buildDemoSeed();
+  const sb = getSupabaseClient();
+  if (sb) {
+    await sb.from("candidates").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await sb.from("screening_batches").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await sb.from("job_postings").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await sb.from("jobs").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+
+    await sb.from("jobs").upsert(
+      seed.jobs.map((job) => ({
+        id: job.id,
+        title: job.title,
+        department: job.department,
+        location: job.location,
+        employment_type: job.employmentType,
+        seniority: job.seniority,
+        raw_jd: job.rawJd,
+        required_skills: job.requiredSkills,
+        preferred_skills: job.preferredSkills,
+        min_years_experience: job.minYearsExperience,
+        education_requirement: job.educationRequirement,
+        status: job.status,
+        is_demo: job.isDemo,
+        created_at: job.createdAt,
+        updated_at: job.updatedAt,
+      }))
+    );
+    await sb.from("screening_batches").upsert(
+      seed.batches.map((b) => ({
+        id: b.id,
+        job_id: b.jobId,
+        label: b.label,
+        total_files: b.totalFiles,
+        processed_count: b.processedCount,
+        duplicate_count: b.duplicateCount,
+        error_count: b.errorCount,
+        engine_mode: b.engineMode,
+        created_at: b.createdAt,
+      }))
+    );
+    await sb.from("candidates").upsert(seed.candidates.map(candidateToRow));
+    await sb.from("job_postings").upsert(
+      seed.jobPostings.map((p) => ({
+        id: p.id,
+        job_id: p.jobId,
+        source_jd: p.sourceJd,
+        title: p.title,
+        tagline: p.tagline,
+        about_role: p.aboutRole,
+        responsibilities: p.responsibilities,
+        requirements: p.requirements,
+        nice_to_have: p.niceToHave,
+        experience_range: p.experienceRange,
+        skills: p.skills,
+        compensation_note: p.compensationNote,
+        location: p.location,
+        employment_type: p.employmentType,
+        benefits: p.benefits,
+        application_cta: p.applicationCta,
+        recommended_platforms: p.recommendedPlatforms,
+        seo_keywords: p.seoKeywords,
+        engine_mode: p.engineMode,
+        created_at: p.createdAt,
+        updated_at: p.updatedAt,
+      }))
+    );
+    return seed;
+  }
+
   await mutateLocalStore((store) => {
     store.jobs = seed.jobs;
     store.batches = seed.batches;
@@ -522,6 +590,15 @@ export async function resetToDemoStore(): Promise<HireMindStore> {
 }
 
 export async function clearAllDataStore(): Promise<HireMindStore> {
+  const sb = getSupabaseClient();
+  if (sb) {
+    await sb.from("candidates").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await sb.from("screening_batches").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await sb.from("job_postings").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await sb.from("jobs").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    return { jobs: [], batches: [], candidates: [], jobPostings: [], dismissedDemoSeed: true };
+  }
+
   await mutateLocalStore((store) => {
     store.jobs = [];
     store.batches = [];
