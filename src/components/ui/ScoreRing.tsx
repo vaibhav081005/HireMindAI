@@ -31,12 +31,12 @@ export function ScoreRing({
 
   const textColor =
     clamped >= 82
-      ? "text-emerald-700"
+      ? "text-emerald-700 dark:text-emerald-400"
       : clamped >= 66
-        ? "text-indigo-700"
+        ? "text-indigo-700 dark:text-indigo-400"
         : clamped >= 48
-          ? "text-amber-700"
-          : "text-rose-700";
+          ? "text-amber-700 dark:text-amber-400"
+          : "text-rose-700 dark:text-rose-400";
 
   return (
     <div
@@ -49,7 +49,7 @@ export function ScoreRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#E2E8F0"
+          className="stroke-zinc-200 dark:stroke-zinc-800"
           strokeWidth={strokeWidth}
         />
         <circle

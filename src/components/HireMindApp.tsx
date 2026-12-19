@@ -715,9 +715,11 @@ export function HireMindApp() {
               {activeTab === "candidates" && (
                 <CandidatesView
                   candidates={candidates}
+                  allCandidates={allCandidates}
                   jobs={jobs}
                   selectedJobId={selectedJobId}
                   compareIds={compareIds}
+                  onChangeJobId={setSelectedJobId}
                   onSelectCandidate={(c) => setInspectedCandidateId(c.id)}
                   onToggleCompare={handleToggleCompare}
                   onUpdateStatus={(id, status) =>
@@ -730,9 +732,11 @@ export function HireMindApp() {
 
               {activeTab === "compare" && (
                 <CompareView
-                  candidates={candidates}
+                  allCandidates={allCandidates}
                   jobs={jobs}
+                  selectedJobId={selectedJobId}
                   compareIds={compareIds}
+                  onChangeJobId={setSelectedJobId}
                   onToggleCompare={handleToggleCompare}
                   onSelectCandidate={(c) => setInspectedCandidateId(c.id)}
                   onUpdateStatus={(id, status) =>

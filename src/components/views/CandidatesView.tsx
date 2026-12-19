@@ -28,9 +28,11 @@ import { ScoreRing } from "../ui/ScoreRing";
 
 interface CandidatesViewProps {
   candidates: Candidate[];
+  allCandidates: Candidate[];
   jobs: Job[];
   selectedJobId: string;
   compareIds: string[];
+  onChangeJobId: (jobId: string) => void;
   onSelectCandidate: (c: Candidate) => void;
   onToggleCompare: (id: string) => void;
   onUpdateStatus: (id: string, status: CandidateStatus) => Promise<void>;
@@ -82,9 +84,11 @@ function computeWeightedScore(c: Candidate, presetKey: RubricPresetKey): number 
 
 export function CandidatesView({
   candidates,
+  allCandidates,
   jobs,
   selectedJobId,
   compareIds,
+  onChangeJobId,
   onSelectCandidate,
   onToggleCompare,
   onUpdateStatus,
@@ -102,6 +106,13 @@ export function CandidatesView({
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const jobMap = useMemo(() => new Map(jobs.map((j) => [j.id, j.title])), [jobs]);
+  const jobCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const c of allCandidates) {
+      map.set(c.jobId, (map.get(c.jobId) || 0) + 1);
+    }
+    return map;
+  }, [allCandidates]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -210,13 +221,49 @@ export function CandidatesView({
           )}
           <a
             href={exportUrl}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
           </a>
         </div>
       </div>
+
+      {/* Role Session Selector Pills */}
+      {jobs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mr-1">
+            Role Session:
+          </span>
+          <button
+            type="button"
+            onClick={() => onChangeJobId("__all__")}
+            className={cn(
+              "px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer",
+              selectedJobId === "__all__"
+                ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900 dark:border-zinc-100"
+                : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-indigo-300"
+            )}
+          >
+            All Roles ({allCandidates.length})
+          </button>
+          {jobs.map((j) => (
+            <button
+              key={j.id}
+              type="button"
+              onClick={() => onChangeJobId(j.id)}
+              className={cn(
+                "px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer",
+                selectedJobId === j.id
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-indigo-300"
+              )}
+            >
+              {j.title} ({jobCounts.get(j.id) || 0})
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Filter Toolbar */}
       <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col lg:flex-row lg:items-center gap-3">
@@ -294,7 +341,7 @@ export function CandidatesView({
               "px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer",
               rubricPreset === preset.key
                 ? "bg-indigo-600 text-white border-indigo-600"
-                : "bg-white text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:border-indigo-300 hover:text-indigo-700"
+                : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300"
             )}
           >
             {preset.label}
@@ -304,8 +351,8 @@ export function CandidatesView({
 
       {/* Bulk Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 animate-fade-in-up">
-          <span className="text-xs font-semibold text-indigo-950">
+        <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 animate-fade-in-up">
+          <span className="text-xs font-semibold text-indigo-950 dark:text-indigo-200">
             {selectedIds.length} candidate{selectedIds.length === 1 ? "" : "s"} selected
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -435,7 +482,7 @@ export function CandidatesView({
                               {c.currentRole || c.headline}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                              <span className="text-[10px] font-medium text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">
+                              <span className="text-[10px] font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded">
                                 {jobMap.get(c.jobId) || "Role"}
                               </span>
                               <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
@@ -473,7 +520,7 @@ export function CandidatesView({
                           {c.matchedSkills.slice(0, 4).map((s) => (
                             <span
                               key={s}
-                              className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium"
+                              className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-medium"
                             >
                               {s}
                             </span>
@@ -481,7 +528,7 @@ export function CandidatesView({
                           {c.missingSkills.slice(0, 2).map((s) => (
                             <span
                               key={s}
-                              className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-medium"
+                              className="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-medium"
                             >
                               − {s}
                             </span>
@@ -517,7 +564,7 @@ export function CandidatesView({
                               "p-1.5 rounded-lg border transition-colors cursor-pointer",
                               c.status === "shortlisted"
                                 ? "bg-emerald-600 text-white border-emerald-600"
-                                : "bg-white text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:text-emerald-700 hover:border-emerald-300"
+                                : "bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-300"
                             )}
                           >
                             <BookmarkCheck className="h-3.5 w-3.5" />
@@ -539,7 +586,7 @@ export function CandidatesView({
                               "p-1.5 rounded-lg border transition-colors cursor-pointer",
                               c.status === "archived"
                                 ? "bg-slate-700 text-white border-slate-700"
-                                : "bg-white text-zinc-400 dark:text-zinc-500 border-zinc-200/80 dark:border-zinc-800 hover:text-zinc-700 dark:text-zinc-300"
+                                : "bg-white dark:bg-zinc-900 text-zinc-400 dark:text-zinc-500 border-zinc-200/80 dark:border-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200"
                             )}
                           >
                             <Archive className="h-3.5 w-3.5" />
@@ -547,7 +594,7 @@ export function CandidatesView({
                           <button
                             type="button"
                             onClick={() => onSelectCandidate(c)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 dark:bg-indigo-600 text-white text-[11px] font-semibold hover:bg-zinc-800 dark:hover:bg-indigo-700 cursor-pointer"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             Inspect

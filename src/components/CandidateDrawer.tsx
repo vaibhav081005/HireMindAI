@@ -318,10 +318,10 @@ export function CandidateDrawer({
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {/* Responsible AI & Demo Notice */}
-          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 flex items-start gap-2.5">
-            <ShieldCheck className="h-4 w-4 text-indigo-600 mt-0.5 shrink-0" />
+          <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/40 p-3.5 flex items-start gap-2.5">
+            <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
             <div className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-              <span className="font-semibold text-indigo-900">
+              <span className="font-semibold text-indigo-900 dark:text-indigo-200">
                 AI Recommendation · Human Review Required.{" "}
               </span>
               {candidate.fairnessCheck.statement}
@@ -416,8 +416,8 @@ export function CandidateDrawer({
               Skills Alignment
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3.5">
-                <p className="text-xs font-semibold text-emerald-800 mb-2">
+              <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/30 p-3.5">
+                <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mb-2">
                   Matched Required ({candidate.matchedSkills.length})
                 </p>
                 {candidate.matchedSkills.length > 0 ? (
@@ -425,7 +425,7 @@ export function CandidateDrawer({
                     {candidate.matchedSkills.map((s) => (
                       <span
                         key={s}
-                        className="px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-emerald-800 text-[11px] font-medium"
+                        className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-medium"
                       >
                         {s}
                       </span>
@@ -435,8 +435,8 @@ export function CandidateDrawer({
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">None explicitly detected.</p>
                 )}
               </div>
-              <div className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5">
-                <p className="text-xs font-semibold text-rose-800 mb-2">
+              <div className="rounded-xl border border-rose-200/80 dark:border-rose-800 bg-rose-50/40 dark:bg-rose-950/30 p-3.5">
+                <p className="text-xs font-semibold text-rose-800 dark:text-rose-300 mb-2">
                   Missing / Unverified ({candidate.missingSkills.length})
                 </p>
                 {candidate.missingSkills.length > 0 ? (
@@ -444,14 +444,14 @@ export function CandidateDrawer({
                     {candidate.missingSkills.map((s) => (
                       <span
                         key={s}
-                        className="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-rose-800 text-[11px] font-medium"
+                        className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-[11px] font-medium"
                       >
                         {s}
                       </span>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-emerald-700 font-medium">
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                     Full coverage of required JD skills.
                   </p>
                 )}

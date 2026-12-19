@@ -41,28 +41,28 @@ function ToastItem({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-lg bg-white animate-fade-in-up",
-        toast.type === "success" && "border-emerald-200",
-        toast.type === "error" && "border-rose-200",
-        toast.type === "info" && "border-indigo-200"
+        "pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-lg bg-white dark:bg-zinc-900 animate-fade-in-up",
+        toast.type === "success" && "border-emerald-200 dark:border-emerald-800",
+        toast.type === "error" && "border-rose-200 dark:border-rose-800",
+        toast.type === "info" && "border-indigo-200 dark:border-indigo-800"
       )}
     >
       {toast.type === "success" && (
-        <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
+        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
       )}
       {toast.type === "error" && (
-        <AlertCircle className="h-4 w-4 text-rose-600 mt-0.5 shrink-0" />
+        <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 mt-0.5 shrink-0" />
       )}
       {toast.type === "info" && (
-        <Info className="h-4 w-4 text-indigo-600 mt-0.5 shrink-0" />
+        <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
       )}
-      <p className="text-xs font-medium text-slate-800 flex-1 leading-relaxed">
+      <p className="text-xs font-medium text-zinc-800 dark:text-zinc-100 flex-1 leading-relaxed">
         {toast.text}
       </p>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        className="text-slate-400 hover:text-slate-600 transition-colors"
+        className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
         aria-label="Dismiss notification"
       >
         <X className="h-3.5 w-3.5" />
