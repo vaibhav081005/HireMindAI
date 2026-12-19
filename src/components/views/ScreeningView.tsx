@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   UploadCloud,
   FileText,
@@ -64,7 +64,7 @@ export function ScreeningView({
   onToast,
   onGoToCandidates,
 }: ScreeningViewProps) {
-  const [selectedJobMode, setSelectedJobMode] = useState<string>(
+  const [selectedJobModeState, setSelectedJobMode] = useState<string>(
     jobs[0]?.id || "__new__"
   );
   const [jobTitle, setJobTitle] = useState("");
@@ -89,12 +89,10 @@ export function ScreeningView({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Keep selectedJobMode valid if jobs are cleared or reloaded
-  useEffect(() => {
-    if (selectedJobMode !== "__new__" && !jobs.some((j) => j.id === selectedJobMode)) {
-      setSelectedJobMode(jobs[0]?.id || "__new__");
-    }
-  }, [jobs, selectedJobMode]);
+  const selectedJobMode =
+    selectedJobModeState === "__new__" || jobs.some((j) => j.id === selectedJobModeState)
+      ? selectedJobModeState
+      : jobs[0]?.id || "__new__";
 
   const activeExistingJob =
     selectedJobMode !== "__new__"
@@ -356,9 +354,10 @@ export function ScreeningView({
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
-                      onClick={async () => {
-                        await onDeleteJob(activeExistingJob.id);
+                      onClick={() => {
+                        const targetId = activeExistingJob.id;
                         setConfirmDeleteJobId(null);
+                        void onDeleteJob(targetId);
                       }}
                       className="px-2 py-1 rounded-md bg-rose-600 text-white text-[11px] font-semibold hover:bg-rose-700 cursor-pointer"
                     >
@@ -413,7 +412,7 @@ export function ScreeningView({
                     {activeExistingJob.preferredSkills.map((s) => (
                       <span
                         key={s}
-                        className="px-2 py-0.5 rounded-md bg-white border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium"
+                        className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium"
                       >
                         {s}
                       </span>
@@ -425,7 +424,7 @@ export function ScreeningView({
                 <summary className="text-xs font-medium text-indigo-700 cursor-pointer hover:underline">
                   View full Job Description
                 </summary>
-                <pre className="mt-2 max-h-40 overflow-auto text-[11px] text-zinc-600 dark:text-zinc-400 bg-white border border-zinc-200/80 dark:border-zinc-800 rounded-lg p-3 whitespace-pre-wrap font-sans leading-relaxed">
+                <pre className="mt-2 max-h-40 overflow-auto text-[11px] text-zinc-600 dark:text-zinc-400 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-lg p-3 whitespace-pre-wrap font-sans leading-relaxed">
                   {activeExistingJob.rawJd}
                 </pre>
               </details>
@@ -523,7 +522,7 @@ export function ScreeningView({
                 2
               </span>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                Upload PDF Resume Batch
+                Upload PDF, DOCX & CV Images
               </h3>
             </div>
             <div className="flex items-center gap-2">
@@ -562,14 +561,14 @@ export function ScreeningView({
             className={cn(
               "rounded-2xl border-2 border-dashed p-8 text-center transition-all cursor-pointer",
               isDragging
-                ? "border-indigo-500 bg-indigo-50/70 scale-[1.005]"
-                : "border-slate-300 bg-zinc-50/50 dark:bg-zinc-900/60 hover:border-indigo-400 hover:bg-indigo-50/30"
+                ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 scale-[1.005]"
+                : "border-zinc-300 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/60 hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/30"
             )}
           >
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,application/pdf"
+              accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
               multiple
               className="hidden"
               onChange={(e) => {
@@ -577,14 +576,14 @@ export function ScreeningView({
                 e.target.value = "";
               }}
             />
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-indigo-100/80 text-indigo-600 flex items-center justify-center mb-3">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
               <UploadCloud className="h-6 w-6" />
             </div>
             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-              Drag & drop PDF resumes here, or click to browse
+              Drag & drop PDF, DOCX, or CV images here, or click to browse
             </p>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-              Supports up to 25 PDFs per batch (max 10 MB each). Automatic SHA-256 duplicate detection & corrupt-PDF checks included.
+              Supports individual resumes or a single compiled PDF/DOCX packet containing up to 25 resumes (PDF, DOCX, PNG, JPG, WEBP · max 10 MB/file) with SHA-256 duplicate detection.
             </p>
           </div>
 
@@ -594,7 +593,7 @@ export function ScreeningView({
               {files.map((file, idx) => (
                 <div
                   key={`${file.name}-${idx}`}
-                  className="px-3.5 py-2.5 flex items-center justify-between gap-3 bg-white"
+                  className="px-3.5 py-2.5 flex items-center justify-between gap-3 bg-white dark:bg-zinc-900"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <FileText className="h-4 w-4 text-indigo-600 shrink-0" />
@@ -687,7 +686,7 @@ export function ScreeningView({
                   {lastResults.errorCount} errors
                 </span>
                 <span>·</span>
-                <span className="font-mono text-[11px] bg-white border border-zinc-200/80 dark:border-zinc-800 px-1.5 py-0.5 rounded">
+                <span className="font-mono text-[11px] bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700 px-1.5 py-0.5 rounded">
                   Engine: {getEngineLabel(lastResults.engineMode as never)}
                 </span>
               </p>

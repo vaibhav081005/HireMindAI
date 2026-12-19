@@ -111,7 +111,11 @@ export function formatRelativeDate(iso: string): string {
 }
 
 export function escapeCsvCell(value: string | number | null | undefined): string {
-  const str = String(value ?? "");
+  let str = String(value ?? "");
+  // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR)
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

@@ -82,28 +82,28 @@ export function OverviewView({
       value: metrics.totalResumes,
       sub: `${metrics.batchesProcessed} batch${metrics.batchesProcessed === 1 ? "" : "es"} processed`,
       icon: FileStack,
-      iconBg: "bg-slate-100 text-zinc-700 dark:text-zinc-300",
+      iconBg: "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300",
     },
     {
       label: "Candidates Analysed",
       value: metrics.analysedCandidates,
       sub: `${metrics.duplicatesPrevented} duplicate${metrics.duplicatesPrevented === 1 ? "" : "s"} skipped`,
       icon: Users,
-      iconBg: "bg-indigo-50 text-indigo-600",
+      iconBg: "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400",
     },
     {
       label: "Shortlisted",
       value: metrics.shortlistedCount,
       sub: `${metrics.strongMatchCount} strong matches (82+)`,
       icon: BookmarkCheck,
-      iconBg: "bg-emerald-50 text-emerald-600",
+      iconBg: "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400",
     },
     {
       label: "Avg Match Score",
       value: `${metrics.averageScore}`,
       sub: `out of 100 weighted rubric`,
       icon: TrendingUp,
-      iconBg: "bg-amber-50 text-amber-600",
+      iconBg: "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400",
     },
   ];
 
@@ -144,7 +144,7 @@ export function OverviewView({
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-100 text-sm font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer"
           >
             <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-            New Hiring Project
+            New Job Posting
           </button>
         </div>
       </div>
@@ -156,7 +156,7 @@ export function OverviewView({
           return (
             <div
               key={kpi.label}
-              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 hover:shadow-sm transition-all"
+              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all"
             >
               <div className="flex items-start justify-between">
                 <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
@@ -425,7 +425,7 @@ export function OverviewView({
                           "px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer",
                           c.status === "shortlisted"
                             ? "bg-emerald-600 text-white border-emerald-600"
-                            : "bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 hover:text-emerald-700"
+                            : "bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-400"
                         )}
                       >
                         {c.status === "shortlisted" ? "Shortlisted" : "Shortlist"}
@@ -437,7 +437,7 @@ export function OverviewView({
                           "p-1.5 rounded-lg border transition-colors cursor-pointer",
                           inCompare
                             ? "bg-indigo-600 text-white border-indigo-600"
-                            : "bg-white text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:text-indigo-700 hover:border-indigo-300"
+                            : "bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:text-indigo-700 dark:hover:text-indigo-400 hover:border-indigo-300"
                         )}
                         title={inCompare ? "Remove from comparison" : "Add to comparison"}
                       >
@@ -446,7 +446,7 @@ export function OverviewView({
                       <button
                         type="button"
                         onClick={() => onSelectCandidate(c)}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 cursor-pointer"
                       >
                         Inspect
                       </button>
@@ -517,7 +517,7 @@ export function OverviewView({
                         {b.errorCount} err
                       </span>
                     )}
-                    <span className="ml-auto px-1.5 py-0.5 rounded bg-white border border-zinc-200/80 dark:border-zinc-800 font-mono text-[10px] text-zinc-600 dark:text-zinc-400">
+                    <span className="ml-auto px-1.5 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 font-mono text-[10px] text-zinc-600 dark:text-zinc-300">
                       {getEngineLabel(b.engineMode)}
                     </span>
                   </div>

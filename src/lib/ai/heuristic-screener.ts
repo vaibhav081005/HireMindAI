@@ -49,22 +49,34 @@ function cleanFileNameToName(fileName: string): string {
     .join(" ");
 }
 
+const NON_NAME_LINE_RE =
+  /@|http|www\.|\+?\d{7}|\b(resume|curriculum|vitae|summary|profile|objective|test pack|target role|purpose|technical skills|skills|work experience|experience|education|selected projects|projects|certifications|qualifications|achievements|references|languages|developer|engineer|designer|manager|analyst|architect|intern|fresher|graduate|consultant|specialist|trainee)\b/i;
+
 function extractName(text: string, fileName: string): string {
   const lines = text
     .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length >= 3 && l.length <= 50);
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter((l) => l.length >= 3 && l.length <= 60);
 
-  for (const line of lines.slice(0, 5)) {
-    if (/@|http|www\.|\+?\d{7}|resume|curriculum|summary|profile|objective/i.test(line)) {
+  for (const line of lines.slice(0, 7)) {
+    if (NON_NAME_LINE_RE.test(line)) {
       continue;
     }
-    const clean = line.replace(/[^a-zA-Z\s.'-]/g, "").trim();
+    const withoutIndex = line.replace(/^[\d•\-*▪◦●.\s):]+/, "").trim();
+    const clean = withoutIndex.replace(/[^a-zA-Z\s.'-]/g, "").trim();
     const words = clean.split(/\s+/).filter(Boolean);
     if (words.length >= 2 && words.length <= 4 && words.every((w) => /^[A-Z]/.test(w))) {
       return words.join(" ");
     }
   }
+
+  // Fallback: derive from firstname.lastname@ email if present
+  const emailMatch = text.match(/([a-zA-Z]+)[._]([a-zA-Z]+)@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  if (emailMatch?.[1] && emailMatch?.[2] && emailMatch[1].length >= 2 && emailMatch[2].length >= 2) {
+    const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    return `${cap(emailMatch[1])} ${cap(emailMatch[2])}`;
+  }
+
   return cleanFileNameToName(fileName);
 }
 

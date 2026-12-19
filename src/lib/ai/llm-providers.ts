@@ -147,6 +147,19 @@ export const JobPostAiSchema = z.object({
 
 const LLM_TIMEOUT_MS = 40_000;
 
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  retries = 1
+): Promise<Response> {
+  const res = await fetch(url, init);
+  if ((res.status === 429 || res.status === 503) && retries > 0) {
+    await new Promise((r) => setTimeout(r, 800));
+    return fetchWithRetry(url, init, retries - 1);
+  }
+  return res;
+}
+
 function extractJsonObject(raw: string): string {
   const trimmed = raw.trim();
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
@@ -167,7 +180,7 @@ export async function callConfiguredLlmJson(
 
   if (cfg.geminiKey) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.geminiModel)}:generateContent`;
-    const res = await fetch(endpoint, {
+    const res = await fetchWithRetry(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey },
       signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
@@ -195,7 +208,7 @@ export async function callConfiguredLlmJson(
   }
 
   if (cfg.openaiKey) {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await fetchWithRetry("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

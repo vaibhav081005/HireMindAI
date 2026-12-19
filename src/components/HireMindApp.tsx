@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import {
   LayoutDashboard,
@@ -11,7 +11,6 @@ import {
   Megaphone,
   Globe2,
   MessageSquareText,
-  Settings,
   BrainCircuit,
   Menu,
   X,
@@ -71,10 +70,6 @@ const RecruiterChatView = dynamic(
   () => import("./views/RecruiterChatView").then((m) => m.RecruiterChatView),
   { loading: TabLoader }
 );
-const SettingsView = dynamic(
-  () => import("./views/SettingsView").then((m) => m.SettingsView),
-  { loading: TabLoader }
-);
 const CandidateDrawer = dynamic(
   () => import("./CandidateDrawer").then((m) => m.CandidateDrawer),
   { ssr: false }
@@ -88,8 +83,7 @@ export type NavTab =
   | "compare"
   | "studio"
   | "platforms"
-  | "chat"
-  | "settings";
+  | "chat";
 
 interface OverviewResponse {
   jobs: Job[];
@@ -105,7 +99,22 @@ export function HireMindApp() {
   const [selectedJobId, setSelectedJobId] = useState<string>("__all__");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+
+  const subscribeTheme = useCallback((cb: () => void) => {
+    const handler = () => cb();
+    window.addEventListener("storage", handler);
+    window.addEventListener("hiremind-theme-change", handler);
+    return () => {
+      window.removeEventListener("storage", handler);
+      window.removeEventListener("hiremind-theme-change", handler);
+    };
+  }, []);
+
+  const darkMode = useSyncExternalStore(
+    subscribeTheme,
+    () => localStorage.getItem("hiremind-theme") === "dark",
+    () => false
+  );
 
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -115,21 +124,15 @@ export function HireMindApp() {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Restore theme preference
   useEffect(() => {
-    const saved = localStorage.getItem("hiremind-theme");
-    const isDark = saved === "dark";
-    setDarkMode(isDark);
-    document.documentElement.classList.toggle("dark", isDark);
-  }, []);
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
 
   const toggleTheme = () => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      localStorage.setItem("hiremind-theme", next ? "dark" : "light");
-      document.documentElement.classList.toggle("dark", next);
-      return next;
-    });
+    const next = !darkMode;
+    localStorage.setItem("hiremind-theme", next ? "dark" : "light");
+    document.documentElement.classList.toggle("dark", next);
+    window.dispatchEvent(new Event("hiremind-theme-change"));
   };
 
   const addToast = useCallback(
@@ -153,18 +156,22 @@ export function HireMindApp() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    fetchOverview()
-      .catch(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/overview", { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to load workspace");
+        const json = (await res.json()) as OverviewResponse;
+        if (active) setData(json);
+      } catch {
         if (active) addToast("error", "Could not load dashboard data.");
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    })();
     return () => {
       active = false;
     };
-  }, [fetchOverview, addToast]);
+  }, [addToast]);
 
   const jobs = useMemo(() => data?.jobs ?? [], [data]);
   const allCandidates = useMemo(() => data?.candidates ?? [], [data]);
@@ -283,51 +290,40 @@ export function HireMindApp() {
 
   const handleDeleteJob = useCallback(
     async (jobId: string) => {
-      const res = await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
-      if (!res.ok) {
-        addToast("error", "Could not delete role.");
-        return;
-      }
+      const prevData = data;
       if (selectedJobId === jobId) setSelectedJobId("__all__");
-      await fetchOverview();
+      setCompareIds((prev) =>
+        prev.filter((id) => allCandidates.find((c) => c.id === id)?.jobId !== jobId)
+      );
+      if (inspectedCandidate?.jobId === jobId) {
+        setInspectedCandidateId(null);
+      }
+      setData((cur) => {
+        if (!cur) return cur;
+        const nextCandidates = cur.candidates.filter((c) => c.jobId !== jobId);
+        return {
+          ...cur,
+          jobs: cur.jobs.filter((j) => j.id !== jobId),
+          candidates: nextCandidates,
+          batches: cur.batches.filter((b) => b.jobId !== jobId),
+          jobPostings: cur.jobPostings.map((p) =>
+            p.jobId === jobId ? { ...p, jobId: null } : p
+          ),
+          allCandidatesCount: nextCandidates.length,
+        };
+      });
       addToast("info", "Role and its associated candidates removed.");
+
+      try {
+        const res = await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Could not delete role.");
+      } catch {
+        setData(prevData);
+        addToast("error", "Could not delete role.");
+      }
     },
-    [selectedJobId, fetchOverview, addToast]
+    [data, selectedJobId, allCandidates, inspectedCandidate, addToast]
   );
-
-  const handleReloadDemo = async () => {
-    const res = await fetch("/api/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "load_demo" }),
-    });
-    if (!res.ok) {
-      addToast("error", "Failed to restore starter dataset.");
-      return;
-    }
-    setSelectedJobId("__all__");
-    setCompareIds([]);
-    setInspectedCandidateId(null);
-    await fetchOverview();
-    addToast("success", "Starter recruitment dataset restored.");
-  };
-
-  const handleClearAll = async () => {
-    const res = await fetch("/api/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "clear_all" }),
-    });
-    if (!res.ok) {
-      addToast("error", "Failed to clear data.");
-      return;
-    }
-    setSelectedJobId("__all__");
-    setCompareIds([]);
-    setInspectedCandidateId(null);
-    await fetchOverview();
-    addToast("info", "Workspace cleared. Ready for fresh PDF uploads.");
-  };
 
   const navGroups: Array<{
     label: string;
@@ -342,7 +338,7 @@ export function HireMindApp() {
       label: "Hiring Pipeline",
       items: [
         { id: "overview", label: "Dashboard", icon: LayoutDashboard },
-        { id: "new_project", label: "New Hiring Project", icon: FolderPlus },
+        { id: "new_project", label: "New Job Posting", icon: FolderPlus },
         { id: "screening", label: "Resume Screening", icon: UploadCloud },
         {
           id: "candidates",
@@ -365,10 +361,6 @@ export function HireMindApp() {
         { id: "platforms", label: "Platform Advisor", icon: Globe2 },
         { id: "chat", label: "AI Recruiter Chat", icon: MessageSquareText },
       ],
-    },
-    {
-      label: "Workspace",
-      items: [{ id: "settings", label: "System & Guardrails", icon: Settings }],
     },
   ];
 
@@ -779,14 +771,6 @@ export function HireMindApp() {
                   onSelectCandidate={(c) => setInspectedCandidateId(c.id)}
                 />
               )}
-
-              {activeTab === "settings" && (
-                <SettingsView
-                  system={data.system}
-                  onReloadDemo={handleReloadDemo}
-                  onClearAll={handleClearAll}
-                />
-              )}
             </>
           ) : null}
         </main>
@@ -794,6 +778,7 @@ export function HireMindApp() {
 
       {inspectedCandidate && (
         <CandidateDrawer
+          key={inspectedCandidate.id}
           candidate={inspectedCandidate}
           job={inspectedJob}
           isCompared={compareIds.includes(inspectedCandidate.id)}

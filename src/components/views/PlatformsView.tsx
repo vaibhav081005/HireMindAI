@@ -10,8 +10,14 @@ import {
   ArrowRight,
   Copy,
   Check,
+  Search,
 } from "lucide-react";
 import type { Job, JobPosting } from "@/types/recruitment";
+import {
+  scoreAllCatalogPlatforms,
+  type PlatformGroup,
+  type ScoredCatalogPlatform,
+} from "@/lib/ai/platform-catalog";
 import { cn } from "@/lib/utils";
 
 interface PlatformsViewProps {
@@ -35,6 +41,8 @@ export function PlatformsView({
   const [priorityFilter, setPriorityFilter] = useState<
     "all" | "Must Post" | "Recommended" | "Optional"
   >("all");
+  const [groupFilter, setGroupFilter] = useState<"all" | PlatformGroup>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [generatingForJobId, setGeneratingForJobId] = useState<string | null>(null);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
 
@@ -46,13 +54,54 @@ export function PlatformsView({
     [jobPostings, selectedPostingId]
   );
 
-  const filteredPlatforms = useMemo(() => {
-    if (!activePosting) return [];
-    if (priorityFilter === "all") return activePosting.recommendedPlatforms;
-    return activePosting.recommendedPlatforms.filter(
-      (p) => p.priority === priorityFilter
+  const allScoredPlatforms = useMemo<ScoredCatalogPlatform[]>(() => {
+    const refJob =
+      (activePosting?.jobId && jobs.find((j) => j.id === activePosting.jobId)) ||
+      jobs[0] ||
+      null;
+
+    const catalog = scoreAllCatalogPlatforms({
+      title: activePosting?.title || refJob?.title || "Software Engineer",
+      department: refJob?.department || "Engineering",
+      seniority: refJob?.seniority || "Mid-Level",
+      location: activePosting?.location || refJob?.location || "India / Remote",
+      rawJd: activePosting?.sourceJd || refJob?.rawJd || "",
+    });
+
+    if (!activePosting) return catalog;
+
+    const aiMap = new Map(
+      activePosting.recommendedPlatforms.map((p) => [p.platform.toLowerCase(), p])
     );
-  }, [activePosting, priorityFilter]);
+
+    return catalog
+      .map((item) => {
+        const ai = aiMap.get(item.platform.toLowerCase());
+        return ai
+          ? {
+              ...item,
+              fitScore: ai.fitScore,
+              priority: ai.priority,
+              reason: ai.reason,
+              estimatedReach: ai.estimatedReach,
+              postingTip: ai.postingTip,
+            }
+          : item;
+      })
+      .sort((a, b) => b.fitScore - a.fitScore);
+  }, [activePosting, jobs]);
+
+  const filteredPlatforms = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allScoredPlatforms.filter((p) => {
+      if (groupFilter !== "all" && p.group !== groupFilter) return false;
+      if (priorityFilter !== "all" && p.priority !== priorityFilter) return false;
+      if (q && !`${p.platform} ${p.group} ${p.category} ${p.reason}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [allScoredPlatforms, groupFilter, priorityFilter, searchQuery]);
 
   const handleGenerateForJob = async (job: Job) => {
     setGeneratingForJobId(job.id);
@@ -138,15 +187,15 @@ export function PlatformsView({
                 if (job) handleGenerateForJob(job);
                 e.target.value = "";
               }}
-              className="rounded-xl border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/70 dark:bg-indigo-950/40 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 focus:outline-none cursor-pointer"
+              className="rounded-xl border border-indigo-200 dark:border-indigo-700 bg-indigo-50/70 dark:bg-zinc-950 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 focus:outline-none cursor-pointer"
             >
-              <option value="" disabled>
+              <option value="" disabled className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
                 {generatingForJobId
                   ? "Generating channel plan..."
                   : "+ Analyze Channels for Role..."}
               </option>
               {jobs.map((j) => (
-                <option key={j.id} value={j.id}>
+                <option key={j.id} value={j.id} className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
                   {j.title}
                 </option>
               ))}
@@ -167,9 +216,48 @@ export function PlatformsView({
                   : "bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-indigo-300"
               )}
             >
-              {p === "all" ? "All Channels" : p}
+              {p === "all" ? "All Priorities" : p}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Category Group Pills & Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              "all",
+              "India Job Portals",
+              "International Platforms",
+              "IT & Developer",
+              "Internship & Fresher",
+            ] as const
+          ).map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setGroupFilter(g)}
+              className={cn(
+                "px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer",
+                groupFilter === g
+                  ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-zinc-900 dark:border-zinc-100"
+                  : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-indigo-300"
+              )}
+            >
+              {g === "all" ? `All Platforms (${allScoredPlatforms.length})` : g}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search platforms..."
+            className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          />
         </div>
       </div>
 
@@ -181,7 +269,7 @@ export function PlatformsView({
       )}
 
       {/* Platform Grid */}
-      {activePosting && filteredPlatforms.length > 0 ? (
+      {filteredPlatforms.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredPlatforms.map((plat, idx) => (
             <div
@@ -213,7 +301,7 @@ export function PlatformsView({
                         </span>
                       </div>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                        {plat.category} · {plat.estimatedReach}
+                        {plat.group} · {plat.estimatedReach}
                       </p>
                     </div>
                   </div>

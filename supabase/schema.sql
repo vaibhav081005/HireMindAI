@@ -112,3 +112,12 @@ create index if not exists idx_candidates_hash on public.candidates (file_hash);
 insert into storage.buckets (id, name, public)
 values ('resumes', 'resumes', false)
 on conflict (id) do nothing;
+
+-- Security Note:
+-- HireMind AI performs all Supabase queries exclusively from server-side Next.js API routes
+-- using SUPABASE_SERVICE_ROLE_KEY (which bypasses RLS).
+-- If you expose Supabase to client-side requests, enable RLS on all tables:
+--   alter table public.jobs enable row level security;
+--   alter table public.screening_batches enable row level security;
+--   alter table public.candidates enable row level security;
+--   alter table public.job_postings enable row level security;

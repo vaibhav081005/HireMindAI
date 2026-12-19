@@ -207,7 +207,15 @@ function answerLocally(
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
     const parsed = ChatSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -248,7 +256,13 @@ RULES:
               signal: AbortSignal.timeout(25_000),
               body: JSON.stringify({
                 systemInstruction: { parts: [{ text: sysPrompt }] },
-                contents: [{ role: "user", parts: [{ text: userMsg }] }],
+                contents: [
+                  ...(parsed.data.history || []).slice(-6).map((m) => ({
+                    role: m.role === "assistant" ? "model" : "user",
+                    parts: [{ text: m.content }],
+                  })),
+                  { role: "user", parts: [{ text: userMsg }] },
+                ],
                 generationConfig: { temperature: 0.3 },
               }),
             }

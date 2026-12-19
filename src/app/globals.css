@@ -9,6 +9,7 @@
 }
 
 :root {
+  color-scheme: light;
   --canvas: #fafafa;
   --surface: #ffffff;
   --ink: #09090b;
@@ -18,6 +19,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --canvas: #09090b;
   --surface: #111113;
   --ink: #fafafa;

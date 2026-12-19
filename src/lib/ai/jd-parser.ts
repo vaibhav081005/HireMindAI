@@ -68,7 +68,7 @@ export function parseJobDescription(
   // Education requirement
   let educationRequirement: string | null = null;
   const eduMatch = rawJd.match(
-    /(bachelor'?s?|b\.?tech|b\.?e\.?|b\.?s\.?|master'?s?|m\.?tech|m\.?s\.?|mba|ph\.?d\.?|degree\s+in\s+[a-zA-Z\s&]+)/i
+    /\b(bachelor'?s?(?:\s+degree)?|b\.?tech|b\.e\.?|b\.s\.?|master'?s?(?:\s+degree)?|m\.?tech|m\.s\.?|mba|ph\.?d\.?|degree\s+in\s+[a-zA-Z\s&]+)\b/i
   );
   if (eduMatch?.[0]) {
     educationRequirement = eduMatch[0].trim();

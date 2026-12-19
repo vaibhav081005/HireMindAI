@@ -93,18 +93,18 @@ export function NewProjectView({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not create hiring project.");
+      if (!res.ok) throw new Error(data.error || "Could not create job posting.");
 
       setTitle("");
       setDepartment("");
       setLocation("");
       setRawJd("");
-      onToast("success", `Created hiring project "${data.job.title}".`);
+      onToast("success", `Created job posting "${data.job.title}".`);
       await onCreateJob(data.job.id, nextTab);
     } catch (err) {
       onToast(
         "error",
-        err instanceof Error ? err.message : "Failed to create hiring project."
+        err instanceof Error ? err.message : "Failed to create job posting."
       );
     } finally {
       setSaving(false);
@@ -117,7 +117,7 @@ export function NewProjectView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
-            New Hiring Project
+            New Job Posting
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
             Define a role and Job Description. HireMind automatically extracts required skills, seniority, and scoring criteria.
@@ -321,12 +321,12 @@ export function NewProjectView({
             )}
           </div>
 
-          {/* Existing Hiring Projects */}
+          {/* Existing Job Postings */}
           <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                 <Briefcase className="h-3.5 w-3.5" />
-                Active Hiring Projects ({jobs.length})
+                Active Job Postings ({jobs.length})
               </h3>
             </div>
             {jobs.length > 0 ? (
@@ -353,9 +353,9 @@ export function NewProjectView({
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          onClick={async () => {
-                            await onDeleteJob(j.id);
+                          onClick={() => {
                             setConfirmDeleteId(null);
+                            void onDeleteJob(j.id);
                           }}
                           className="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-semibold cursor-pointer"
                         >
@@ -376,7 +376,7 @@ export function NewProjectView({
                         className={cn(
                           "p-1 rounded text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer shrink-0"
                         )}
-                        title="Delete project"
+                        title="Delete job posting"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -386,7 +386,7 @@ export function NewProjectView({
               </div>
             ) : (
               <p className="text-xs text-zinc-400 text-center py-4">
-                No hiring projects created yet.
+                No job postings created yet.
               </p>
             )}
           </div>

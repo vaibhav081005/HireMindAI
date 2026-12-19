@@ -9,13 +9,14 @@ import {
   saveCandidateRecords,
   uploadPdfToStorage,
 } from "@/lib/db/store";
-import { extractTextFromPdfBuffer } from "@/lib/pdf/extract";
+import { extractResumeSegments } from "@/lib/pdf/extract";
 import type { Candidate, EngineMode, Job, ScreeningBatch, UploadFileResult } from "@/types/recruitment";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MAX_BATCH_FILES = 25;
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per resume
 
 export async function POST(req: NextRequest) {
   try {
@@ -98,80 +99,108 @@ export async function POST(req: NextRequest) {
     }
 
     const batchId = crypto.randomUUID();
-    const results: UploadFileResult[] = new Array(files.length);
+    const results: UploadFileResult[] = [];
     const pendingTasks: Array<{
-      index: number;
+      resultIndex: number;
       fileName: string;
       buffer: Buffer;
+      uploadToStorage: boolean;
       fileHash: string;
       rawText: string;
+      contentType: string;
     }> = [];
     let duplicateCount = 0;
     let errorCount = 0;
 
-    // Phase 1: Validate, extract PDF text, and deduplicate sequentially (fast & preserves exact duplicate order)
+    // Phase 1: Validate, extract PDF/DOCX/image resume segments (supports multi-resume packets), and deduplicate
     for (let i = 0; i < files.length; i += 1) {
       const file = files[i];
       const fileName = file.name || "resume.pdf";
-      const isPdfExtension = fileName.toLowerCase().endsWith(".pdf");
-      const isPdfMime =
+      const isSupportedExtension = /\.(pdf|docx|png|jpe?g|webp)$/i.test(fileName);
+      const isSupportedMime =
         !file.type ||
         file.type === "application/pdf" ||
+        file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        file.type === "image/png" ||
+        file.type === "image/jpeg" ||
+        file.type === "image/webp" ||
         file.type === "application/octet-stream";
 
-      if (!isPdfExtension && !isPdfMime) {
+      if (!isSupportedExtension && !isSupportedMime) {
         errorCount += 1;
-        results[i] = {
+        results.push({
           fileName,
           status: "error",
-          message: `Unsupported file type ("${file.type || "unknown"}"). Only PDF resumes are supported.`,
-        };
+          message: `Unsupported file type ("${file.type || "unknown"}"). Upload PDF, DOCX, or CV images (PNG, JPG, WEBP).`,
+        });
+        continue;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        errorCount += 1;
+        results.push({
+          fileName,
+          status: "error",
+          message: `"${fileName}" exceeds the 10 MB limit per file.`,
+        });
         continue;
       }
 
       try {
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
-        const extracted = await extractTextFromPdfBuffer(buffer, fileName);
+        const segments = await extractResumeSegments(buffer, fileName);
 
-        const existingId = seenHashes.get(extracted.fileHash);
-        if (existingId) {
-          duplicateCount += 1;
-          results[i] = {
-            fileName,
-            status: "duplicate",
-            message: "Identical resume content has already been screened for this role (skipped).",
-            duplicateOfId: existingId,
-          };
-          continue;
+        for (let s = 0; s < segments.length; s += 1) {
+          const seg = segments[s];
+          const existingId = seenHashes.get(seg.fileHash);
+          if (existingId) {
+            duplicateCount += 1;
+            results.push({
+              fileName: seg.fileName,
+              status: "duplicate",
+              message: "Identical resume content has already been screened for this role (skipped).",
+              duplicateOfId: existingId,
+            });
+            continue;
+          }
+
+          const resultIndex = results.length;
+          results.push({
+            fileName: seg.fileName,
+            status: "processed",
+            message: "Queued for screening...",
+          });
+
+          // Reserve hash immediately so duplicates inside the same batch or packet are also caught
+          seenHashes.set(seg.fileHash, `pending-${resultIndex}`);
+          pendingTasks.push({
+            resultIndex,
+            fileName: seg.fileName,
+            buffer,
+            uploadToStorage: s === 0,
+            fileHash: seg.fileHash,
+            rawText: seg.text,
+            contentType: seg.contentType,
+          });
         }
-
-        // Reserve hash immediately so duplicates inside the same batch are also caught
-        seenHashes.set(extracted.fileHash, `pending-${i}`);
-        pendingTasks.push({
-          index: i,
-          fileName,
-          buffer,
-          fileHash: extracted.fileHash,
-          rawText: extracted.text,
-        });
       } catch (err) {
         errorCount += 1;
-        results[i] = {
+        results.push({
           fileName,
           status: "error",
           message:
             err instanceof Error
               ? err.message
               : `Could not process "${fileName}".`,
-        };
+        });
       }
     }
 
-    // Phase 2: Screen valid unique resumes concurrently (max 4 in parallel for speed)
+    // Phase 2: Screen valid unique resumes concurrently (max 5 in parallel for speed)
     const newCandidates: Candidate[] = [];
     let usedEngine: EngineMode = "local_heuristic";
-    const CONCURRENCY = 4;
+    const CONCURRENCY = 5;
 
     for (let start = 0; start < pendingTasks.length; start += CONCURRENCY) {
       const chunk = pendingTasks.slice(start, start + CONCURRENCY);
@@ -179,7 +208,15 @@ export async function POST(req: NextRequest) {
         chunk.map(async (task) => {
           try {
             const [storagePath, candidate] = await Promise.all([
-              uploadPdfToStorage(task.buffer, targetJob.id, task.fileHash, task.fileName),
+              task.uploadToStorage
+                ? uploadPdfToStorage(
+                    task.buffer,
+                    targetJob.id,
+                    task.fileHash,
+                    task.fileName,
+                    task.contentType
+                  )
+                : Promise.resolve(null),
               screenResumeAgainstJob({
                 job: targetJob,
                 batchId,
@@ -194,7 +231,7 @@ export async function POST(req: NextRequest) {
             newCandidates.push(candidate);
             usedEngine = candidate.engineMode;
 
-            results[task.index] = {
+            results[task.resultIndex] = {
               fileName: task.fileName,
               status: "processed",
               message: `Screened as ${candidate.fullName} — ${candidate.matchScore}/100 match score.`,
@@ -202,7 +239,7 @@ export async function POST(req: NextRequest) {
             };
           } catch (err) {
             errorCount += 1;
-            results[task.index] = {
+            results[task.resultIndex] = {
               fileName: task.fileName,
               status: "error",
               message:
@@ -216,6 +253,7 @@ export async function POST(req: NextRequest) {
     }
 
     const processedCount = newCandidates.length;
+    const totalResumes = results.length;
     const batch: ScreeningBatch = {
       id: batchId,
       jobId: targetJob.id,
@@ -225,7 +263,7 @@ export async function POST(req: NextRequest) {
           month: "short",
           day: "numeric",
         })})`,
-      totalFiles: files.length,
+      totalFiles: totalResumes,
       processedCount,
       duplicateCount,
       errorCount,
@@ -244,7 +282,7 @@ export async function POST(req: NextRequest) {
       batch,
       results,
       summary: {
-        totalFiles: files.length,
+        totalFiles: totalResumes,
         processedCount,
         duplicateCount,
         errorCount,

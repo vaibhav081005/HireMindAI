@@ -24,7 +24,12 @@ export async function PATCH(
 ) {
   try {
     const { id } = await context.params;
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
+    }
     const parsed = PatchPostingSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -50,10 +55,15 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await context.params;
-  const ok = await deleteJobPostingRecord(id);
-  if (!ok) {
-    return NextResponse.json({ error: "Job posting not found." }, { status: 404 });
+  try {
+    const { id } = await context.params;
+    const ok = await deleteJobPostingRecord(id);
+    if (!ok) {
+      return NextResponse.json({ error: "Job posting not found." }, { status: 404 });
+    }
+    return NextResponse.json({ deleted: true, id });
+  } catch (err) {
+    console.error("[DELETE /api/job-posts/[id]]", err);
+    return NextResponse.json({ error: "Failed to delete job posting." }, { status: 500 });
   }
-  return NextResponse.json({ deleted: true, id });
 }

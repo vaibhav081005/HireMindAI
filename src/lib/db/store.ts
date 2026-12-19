@@ -203,7 +203,8 @@ export async function uploadPdfToStorage(
   buffer: Buffer,
   jobId: string,
   fileHash: string,
-  fileName: string
+  fileName: string,
+  contentType = "application/pdf"
 ): Promise<string | null> {
   const sb = getSupabaseClient();
   if (!sb) return null;
@@ -213,7 +214,7 @@ export async function uploadPdfToStorage(
   const { error } = await sb.storage
     .from(cfg.storageBucket)
     .upload(storagePath, buffer, {
-      contentType: "application/pdf",
+      contentType,
       upsert: false,
     });
   if (error && !/already exists/i.test(error.message)) {
@@ -435,10 +436,11 @@ export async function deleteCandidateRecord(id: string): Promise<boolean> {
 
 export async function saveJobPostingRecord(posting: JobPosting): Promise<JobPosting> {
   const sb = getSupabaseClient();
+  const normalizedJobId = posting.jobId && posting.jobId.trim() ? posting.jobId.trim() : null;
   if (sb) {
     const { error } = await sb.from("job_postings").insert({
       id: posting.id,
-      job_id: posting.jobId,
+      job_id: normalizedJobId,
       source_jd: posting.sourceJd,
       title: posting.title,
       tagline: posting.tagline,
@@ -459,12 +461,13 @@ export async function saveJobPostingRecord(posting: JobPosting): Promise<JobPost
       created_at: posting.createdAt,
       updated_at: posting.updatedAt,
     });
-    if (!error) return posting;
+    if (!error) return { ...posting, jobId: normalizedJobId };
+    console.warn("[HireMind AI] Supabase job_postings insert failed:", error.message);
   }
   await mutateLocalStore((store) => {
-    store.jobPostings.unshift(posting);
+    store.jobPostings.unshift({ ...posting, jobId: normalizedJobId });
   });
-  return posting;
+  return { ...posting, jobId: normalizedJobId };
 }
 
 export async function updateJobPostingRecord(
@@ -526,12 +529,17 @@ export async function resetToDemoStore(): Promise<HireMindStore> {
   const seed = buildDemoSeed();
   const sb = getSupabaseClient();
   if (sb) {
-    await sb.from("candidates").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-    await sb.from("screening_batches").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-    await sb.from("job_postings").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-    await sb.from("jobs").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    const delResults = await Promise.all([
+      sb.from("candidates").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      sb.from("screening_batches").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      sb.from("job_postings").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      sb.from("jobs").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+    ]);
+    for (const r of delResults) {
+      if (r.error) console.warn("[HireMind AI] Supabase reset delete warning:", r.error.message);
+    }
 
-    await sb.from("jobs").upsert(
+    const jobsUpsert = await sb.from("jobs").upsert(
       seed.jobs.map((job) => ({
         id: job.id,
         title: job.title,
@@ -550,7 +558,8 @@ export async function resetToDemoStore(): Promise<HireMindStore> {
         updated_at: job.updatedAt,
       }))
     );
-    await sb.from("screening_batches").upsert(
+    if (jobsUpsert.error) console.warn("[HireMind AI] Supabase jobs upsert warning:", jobsUpsert.error.message);
+    const batchesUpsert = await sb.from("screening_batches").upsert(
       seed.batches.map((b) => ({
         id: b.id,
         job_id: b.jobId,
@@ -563,8 +572,10 @@ export async function resetToDemoStore(): Promise<HireMindStore> {
         created_at: b.createdAt,
       }))
     );
-    await sb.from("candidates").upsert(seed.candidates.map(candidateToRow));
-    await sb.from("job_postings").upsert(
+    if (batchesUpsert.error) console.warn("[HireMind AI] Supabase batches upsert warning:", batchesUpsert.error.message);
+    const candUpsert = await sb.from("candidates").upsert(seed.candidates.map(candidateToRow));
+    if (candUpsert.error) console.warn("[HireMind AI] Supabase candidates upsert warning:", candUpsert.error.message);
+    const postUpsert = await sb.from("job_postings").upsert(
       seed.jobPostings.map((p) => ({
         id: p.id,
         job_id: p.jobId,
@@ -589,6 +600,7 @@ export async function resetToDemoStore(): Promise<HireMindStore> {
         updated_at: p.updatedAt,
       }))
     );
+    if (postUpsert.error) console.warn("[HireMind AI] Supabase postings upsert warning:", postUpsert.error.message);
     return seed;
   }
 
@@ -605,10 +617,15 @@ export async function resetToDemoStore(): Promise<HireMindStore> {
 export async function clearAllDataStore(): Promise<HireMindStore> {
   const sb = getSupabaseClient();
   if (sb) {
-    await sb.from("candidates").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-    await sb.from("screening_batches").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-    await sb.from("job_postings").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-    await sb.from("jobs").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    const delResults = await Promise.all([
+      sb.from("candidates").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      sb.from("screening_batches").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      sb.from("job_postings").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+      sb.from("jobs").delete().neq("id", "00000000-0000-0000-0000-000000000000"),
+    ]);
+    for (const r of delResults) {
+      if (r.error) console.warn("[HireMind AI] Supabase clear warning:", r.error.message);
+    }
     return { jobs: [], batches: [], candidates: [], jobPostings: [], dismissedDemoSeed: true };
   }
 

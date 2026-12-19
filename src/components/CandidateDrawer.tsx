@@ -53,7 +53,7 @@ export function CandidateDrawer({
   onUpdateCandidate,
   onDeleteCandidate,
 }: CandidateDrawerProps) {
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(candidate?.recruiterNotes || "");
   const [savingNotes, setSavingNotes] = useState(false);
   const [showRawText, setShowRawText] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -61,12 +61,6 @@ export function CandidateDrawer({
   const [emailType, setEmailType] = useState<"invite" | "keep_in_touch">("invite");
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
-
-  useEffect(() => {
-    setNotes(candidate?.recruiterNotes || "");
-    setShowRawText(false);
-    setConfirmDelete(false);
-  }, [candidate?.id, candidate?.recruiterNotes]);
 
   useEffect(() => {
     if (!candidate) return;
@@ -205,7 +199,7 @@ export function CandidateDrawer({
                     {candidate.location}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 bg-white border border-zinc-200/80 dark:border-zinc-800 px-1.5 py-0.5 rounded">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 px-1.5 py-0.5 rounded">
                   {getEngineLabel(candidate.engineMode)}
                 </span>
               </div>
@@ -232,7 +226,7 @@ export function CandidateDrawer({
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer",
                 candidate.status === "shortlisted"
                   ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                  : "bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50/60"
+                  : "bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/40"
               )}
             >
               <BookmarkCheck className="h-3.5 w-3.5" />
@@ -246,7 +240,7 @@ export function CandidateDrawer({
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer",
                 candidate.status === "maybe"
                   ? "bg-amber-500 text-white border-amber-500 shadow-xs"
-                  : "bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50/60"
+                  : "bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-amber-300 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-50/60 dark:hover:bg-amber-950/40"
               )}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -259,8 +253,8 @@ export function CandidateDrawer({
               className={cn(
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer",
                 candidate.status === "archived"
-                  ? "bg-slate-700 text-white border-slate-700"
-                  : "bg-white text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-slate-100"
+                  ? "bg-zinc-700 text-white border-zinc-700"
+                  : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               )}
             >
               <Archive className="h-3.5 w-3.5" />
@@ -271,7 +265,7 @@ export function CandidateDrawer({
             <button
               type="button"
               onClick={handleCopyHmBrief}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer"
               title="Copy formatted evaluation brief for Hiring Manager"
             >
               {copiedBrief ? (
@@ -355,7 +349,7 @@ export function CandidateDrawer({
             <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
               Recruiter Summary
             </h3>
-            <p className="text-sm text-zinc-800 dark:text-zinc-100 leading-relaxed bg-white rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-4">
+            <p className="text-sm text-zinc-800 dark:text-zinc-100 leading-relaxed bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-4">
               {candidate.recommendationSummary}
             </p>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">
@@ -466,7 +460,7 @@ export function CandidateDrawer({
                   {candidate.bonusSkills.map((s) => (
                     <span
                       key={s}
-                      className="px-2 py-0.5 rounded-md bg-white border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium"
+                      className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium"
                     >
                       {s}
                     </span>
@@ -595,7 +589,7 @@ export function CandidateDrawer({
                         {p.technologies.map((t) => (
                           <span
                             key={t}
-                            className="px-1.5 py-0.5 rounded bg-white border border-zinc-200/80 dark:border-zinc-800 text-[10px] font-medium text-zinc-600 dark:text-zinc-400"
+                            className="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-[10px] font-medium text-zinc-600 dark:text-zinc-400"
                           >
                             {t}
                           </span>
@@ -624,7 +618,7 @@ export function CandidateDrawer({
                   {candidate.education.map((edu, idx) => (
                     <div
                       key={idx}
-                      className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 p-3 bg-white"
+                      className="rounded-lg border border-zinc-200/80 dark:border-zinc-800 p-3 bg-white dark:bg-zinc-900"
                     >
                       <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-50">{edu.degree}</p>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -649,7 +643,7 @@ export function CandidateDrawer({
                   {candidate.certifications.map((cert, idx) => (
                     <li
                       key={idx}
-                      className="text-xs text-zinc-700 dark:text-zinc-300 bg-slate-50 border border-zinc-200/80 dark:border-zinc-800 rounded-lg px-3 py-2"
+                      className="text-xs text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-800 rounded-lg px-3 py-2"
                     >
                       {cert}
                     </li>
@@ -693,7 +687,7 @@ export function CandidateDrawer({
                     "px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
                     emailType === "invite"
                       ? "bg-indigo-600 text-white"
-                      : "bg-white text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800"
+                      : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800"
                   )}
                 >
                   Interview Invite
@@ -705,7 +699,7 @@ export function CandidateDrawer({
                     "px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer",
                     emailType === "keep_in_touch"
                       ? "bg-slate-800 text-white"
-                      : "bg-white text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800"
+                      : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800"
                   )}
                 >
                   Keep in Touch
@@ -713,7 +707,7 @@ export function CandidateDrawer({
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-zinc-200/80 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 text-[11px] font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 text-[11px] font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   {copiedEmail ? (
                     <Check className="h-3 w-3 text-emerald-600" />
@@ -724,7 +718,7 @@ export function CandidateDrawer({
                 </button>
               </div>
             </div>
-            <pre className="rounded-lg bg-white border border-zinc-200/80 dark:border-zinc-800 p-3 text-[11px] text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed">
+            <pre className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-3 text-[11px] text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed">
               {draftedEmail}
             </pre>
           </section>
